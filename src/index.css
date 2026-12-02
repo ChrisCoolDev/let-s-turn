@@ -212,6 +212,7 @@ body {
   color: var(--text-primary);
   overscroll-behavior-y: contain;
   touch-action: manipulation;
+  overflow-x: clip;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -478,4 +479,25 @@ body {
 
 .animate-tour-ring {
   animation: tourRingPulse 1.8s infinite ease-in-out;
+}
+
+@media (max-height: 700px) {
+  .duo-tile {
+    border-bottom-width: 5px;
+  }
+
+  .duo-tile-selected {
+    border-bottom-width: 5px;
+  }
+
+  .duo-btn-green,
+  .duo-btn-blue,
+  .duo-btn-white,
+  .duo-btn-gold {
+    border-bottom-width: 4px;
+  }
+
+  .duo-key {
+    border-bottom-width: 3px;
+  }
 }

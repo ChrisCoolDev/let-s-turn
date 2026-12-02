@@ -31,7 +31,7 @@ export function isBotPartner(playerId: string | null | undefined): boolean {
 export interface RoomUpdateMeta {
   rematchFromCode?: string;
   isInsert?: boolean;
-  source?: 'broadcast' | 'postgres' | 'local';
+  source?: 'broadcast' | 'postgres' | 'local' | 'storage';
 }
 
 export type ClaimRemoteRoomResult =
@@ -92,6 +92,50 @@ let cachedClient: SupabaseClient | null | undefined;
 let authInFlight: Promise<string | null> | null = null;
 const profileCache = new Map<string, DbProfileRow>();
 const pendingRoomCreates = new Map<string, Promise<boolean>>();
+const inProcessAuthLocks = new Map<string, Promise<unknown>>();
+
+/**
+ * In-process mutex replacing WebKit's navigator.locks to prevent permanent
+ * auth deadlocks on iOS Safari / PWA suspend-resume and multi-tab reloads.
+ */
+async function safeAuthLock<R>(
+  name: string,
+  _acquireTimeout: number,
+  fn: () => Promise<R>
+): Promise<R> {
+  const previous = inProcessAuthLocks.get(name) ?? Promise.resolve();
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const chained = previous.catch(() => undefined).then(() => gate);
+  inProcessAuthLocks.set(name, chained);
+  try {
+    await previous.catch(() => undefined);
+    return await fn();
+  } finally {
+    release();
+    if (inProcessAuthLocks.get(name) === chained) {
+      inProcessAuthLocks.delete(name);
+    }
+  }
+}
+
+function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms);
+    promise.then(
+      (val) => {
+        clearTimeout(timer);
+        resolve(val);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      }
+    );
+  });
+}
 
 export function isValidUuid(value: string | null | undefined): boolean {
   if (!value) return false;
@@ -109,6 +153,7 @@ export function getSupabaseClient(): SupabaseClient | null {
     auth: {
       persistSession: true,
       autoRefreshToken: true,
+      lock: safeAuthLock,
     },
   });
   return cachedClient;
@@ -122,11 +167,19 @@ export async function ensureSupabaseSession(): Promise<string | null> {
 
   authInFlight = (async () => {
     try {
-      const { data: sessionData, error: sessionErr } = await client.auth.getSession();
+      const { data: sessionData, error: sessionErr } = await withTimeout(
+        client.auth.getSession(),
+        6000,
+        'Supabase getSession'
+      );
       if (!sessionErr && sessionData.session?.user?.id) {
         return sessionData.session.user.id;
       }
-      const { data, error } = await client.auth.signInAnonymously();
+      const { data, error } = await withTimeout(
+        client.auth.signInAnonymously(),
+        6000,
+        'Supabase signInAnonymously'
+      );
       if (error) {
         console.warn('[Supabase] Anonymous sign-in failed:', error.message);
         return null;

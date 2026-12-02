@@ -655,62 +655,64 @@ export function createNewRoom(
   };
 }
 
-export function joinOrCreateRoomByCode(codeRaw: string, player: PlayerProfile): GameRoom {
+export function joinExistingLocalRoomByCode(
+  codeRaw: string,
+  player: PlayerProfile
+): GameRoom | null {
   const cleanCode = codeRaw.trim().toUpperCase();
-  const rooms = loadRooms(player);
-  if (rooms[cleanCode]) {
-    const existing = rooms[cleanCode];
-    // If another tab/device joins as player 2, attach them as partner if they have a different playerId
-    if (
-      existing.hostPlayer.playerId !== player.playerId &&
-      (isWaitingPartner(existing.partnerPlayer.playerId) ||
-        isBotPartner(existing.partnerPlayer.playerId))
-    ) {
-      const nextTurn =
-        existing.currentTurnPlayerId === existing.hostPlayer.playerId
-          ? existing.hostPlayer.playerId
-          : player.playerId;
-      const updated: GameRoom = {
-        ...existing,
-        autoPartnerEnabled: false,
-        currentTurnPlayerId: nextTurn,
-        turnStartedAt: Date.now(),
-        partnerPlayer: {
-          playerId: player.playerId,
-          name: player.name,
-          avatarId: player.avatarId,
-          color: player.color,
-          online: true,
-          isTyping: false,
-          lastSeen: Date.now(),
-        },
-      };
-      rooms[cleanCode] = updated;
-      saveRooms(rooms);
-      broadcastRoomUpdate(updated);
-      return updated;
-    }
-    return existing;
-  }
+  if (!cleanCode || cleanCode === STARTER_ROOM_CODE) return null;
 
-  // Create a room with this custom code if it didn't exist locally yet
-  const fresh = createNewRoom(player, 'EN', 4, 'coop');
-  fresh.code = cleanCode;
-  rooms[cleanCode] = fresh;
-  saveRooms(rooms);
-  broadcastRoomUpdate(fresh);
-  return fresh;
+  const rooms = loadRooms(player);
+  const existing = rooms[cleanCode];
+  if (!existing) return null;
+
+  // If another tab/device joins as player 2, attach them as partner if they have a different playerId
+  if (
+    existing.hostPlayer.playerId !== player.playerId &&
+    (isWaitingPartner(existing.partnerPlayer.playerId) ||
+      isBotPartner(existing.partnerPlayer.playerId))
+  ) {
+    const nextTurn =
+      existing.currentTurnPlayerId === existing.hostPlayer.playerId
+        ? existing.hostPlayer.playerId
+        : player.playerId;
+    const updated: GameRoom = {
+      ...existing,
+      autoPartnerEnabled: false,
+      currentTurnPlayerId: nextTurn,
+      turnStartedAt: Date.now(),
+      partnerPlayer: {
+        playerId: player.playerId,
+        name: player.name,
+        avatarId: player.avatarId,
+        color: player.color,
+        online: true,
+        isTyping: false,
+        lastSeen: Date.now(),
+      },
+    };
+    rooms[cleanCode] = updated;
+    saveRooms(rooms);
+    broadcastRoomUpdate(updated);
+    return updated;
+  }
+  return existing;
 }
 
 export type JoinRoomResult =
   | { status: 'ok'; room: GameRoom; migratedProfile?: PlayerProfile }
-  | { status: 'full'; migratedProfile?: PlayerProfile };
+  | { status: 'full'; migratedProfile?: PlayerProfile }
+  | { status: 'not_found'; migratedProfile?: PlayerProfile };
 
 export async function joinRoomRemoteOrLocal(
   codeRaw: string,
   player: PlayerProfile
 ): Promise<JoinRoomResult> {
   const cleanCode = codeRaw.trim().toUpperCase();
+  if (!cleanCode || cleanCode.length < 4 || cleanCode === STARTER_ROOM_CODE) {
+    return { status: 'not_found' };
+  }
+
   const uid = await ensureSupabaseSession();
 
   let resolvedPlayer = player;
@@ -721,28 +723,24 @@ export async function joinRoomRemoteOrLocal(
     migratedProfile = migrated.profile;
   }
 
-  if (cleanCode !== STARTER_ROOM_CODE) {
-    const claimResult = await claimRemoteRoomByCode(cleanCode, resolvedPlayer);
-    if (claimResult.status === 'full') {
-      return { status: 'full', migratedProfile };
-    }
-    if (claimResult.status === 'ok') {
-      const rooms = loadRooms(resolvedPlayer);
-      rooms[cleanCode] = claimResult.room;
-      saveRooms(rooms);
-      broadcastRoomUpdate(claimResult.room, resolvedPlayer.playerId);
-      return { status: 'ok', room: claimResult.room, migratedProfile };
-    }
+  const claimResult = await claimRemoteRoomByCode(cleanCode, resolvedPlayer);
+  if (claimResult.status === 'full') {
+    return { status: 'full', migratedProfile };
+  }
+  if (claimResult.status === 'ok') {
+    const rooms = loadRooms(resolvedPlayer);
+    rooms[cleanCode] = claimResult.room;
+    saveRooms(rooms);
+    broadcastRoomUpdate(claimResult.room, resolvedPlayer.playerId);
+    return { status: 'ok', room: claimResult.room, migratedProfile };
   }
 
-  const localRoom = joinOrCreateRoomByCode(cleanCode, resolvedPlayer);
-  if (
-    cleanCode !== STARTER_ROOM_CODE &&
-    localRoom.hostPlayer.playerId === resolvedPlayer.playerId
-  ) {
-    void createOrUpsertRemoteRoom(localRoom);
+  const existingLocal = joinExistingLocalRoomByCode(cleanCode, resolvedPlayer);
+  if (existingLocal) {
+    return { status: 'ok', room: existingLocal, migratedProfile };
   }
-  return { status: 'ok', room: localRoom, migratedProfile };
+
+  return { status: 'not_found', migratedProfile };
 }
 
 function hammingDistance(a: string, b: string): number {
@@ -1011,10 +1009,17 @@ export function subscribeRealtimeSync(
   ch?.addEventListener('message', handleMessage);
 
   const handleStorage = (ev: StorageEvent) => {
-    if (ev.key === ROOMS_KEY && ev.newValue) {
+    if (ev.key === ROOMS_KEY && ev.newValue && ev.newValue !== ev.oldValue) {
       try {
-        const rooms = JSON.parse(ev.newValue) as Record<string, GameRoom>;
-        Object.values(rooms).forEach((room) => onRoomUpdate(room));
+        const nextRooms = JSON.parse(ev.newValue) as Record<string, GameRoom>;
+        const prevRooms = ev.oldValue
+          ? (JSON.parse(ev.oldValue) as Record<string, GameRoom>)
+          : {};
+        for (const [code, room] of Object.entries(nextRooms)) {
+          if (JSON.stringify(prevRooms[code]) !== JSON.stringify(room)) {
+            onRoomUpdate(room, { source: 'storage' });
+          }
+        }
       } catch {
         // Ignore parse error
       }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lets-turn-v2';
+const CACHE_NAME = 'lets-turn-v3';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -31,8 +31,8 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
       )
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 function isStaticAsset(url) {
@@ -46,6 +46,9 @@ function isStaticAsset(url) {
   return (
     url.pathname.startsWith('/assets/') ||
     url.pathname.startsWith('/avatars/') ||
+    url.pathname.endsWith('.js') ||
+    url.pathname.endsWith('.mjs') ||
+    url.pathname.endsWith('.css') ||
     url.pathname.endsWith('.png') ||
     url.pathname.endsWith('.svg') ||
     url.pathname.endsWith('.woff2') ||
@@ -53,7 +56,27 @@ function isStaticAsset(url) {
   );
 }
 
-function fetchWithTimeout(request, timeoutMs = 2500) {
+/**
+ * Prevent caching Cloudflare Pages SPA HTML fallbacks under JS/CSS/image URLs
+ * when an outdated index.html requests a deleted hashed asset.
+ */
+function isValidStaticResponse(url, res) {
+  if (!res || res.status !== 200) return false;
+  const ct = (res.headers.get('content-type') || '').toLowerCase();
+  if (ct.includes('text/html')) return false;
+  if (url.pathname.endsWith('.css') && ct && !ct.includes('text/css')) return false;
+  if (
+    (url.pathname.endsWith('.js') || url.pathname.endsWith('.mjs')) &&
+    ct &&
+    !ct.includes('javascript') &&
+    !ct.includes('ecmascript')
+  ) {
+    return false;
+  }
+  return true;
+}
+
+function fetchWithTimeout(request, timeoutMs = 4500) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('Network timeout')), timeoutMs);
     fetch(request)
@@ -77,35 +100,43 @@ self.addEventListener('fetch', (event) => {
     url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
   if (!isSameOrigin && !isFontOrigin) return;
 
-  // 1. Cache-First for immutable bundles, avatars, icons, and fonts (instant launch on slow 3G/4G)
+  // 1. Cache-First for immutable bundles, avatars, icons, and fonts (strict Content-Type guard)
   if (isStaticAsset(url)) {
     event.respondWith(
       caches.match(event.request).then((cached) => {
-        const networkFetch = fetch(event.request)
+        const validCached = cached && isValidStaticResponse(url, cached) ? cached : undefined;
+        if (validCached) {
+          return validCached;
+        }
+        return fetch(event.request)
           .then((res) => {
-            if (res && res.status === 200) {
+            if (isValidStaticResponse(url, res)) {
               const clone = res.clone();
               caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+              return res;
+            }
+            if (url.pathname.startsWith('/assets/')) {
+              return new Response('', { status: 404, statusText: 'Asset outdated' });
             }
             return res;
           })
-          .catch(() => cached);
-        return cached || networkFetch;
+          .catch(() => new Response('', { status: 503, statusText: 'Offline' }));
       })
     );
     return;
   }
 
-  // 2. Network-First with fast 2.5s timeout for HTML navigation (prevents white screen on "Lie-Fi")
+  // 2. Network-First with 4.5s timeout for HTML navigation (prevents white screen on "Lie-Fi")
   const isNavigate =
     event.request.mode === 'navigate' ||
     (event.request.headers.get('accept') || '').includes('text/html');
 
   if (isNavigate) {
     event.respondWith(
-      fetchWithTimeout(event.request, 2500)
+      fetchWithTimeout(event.request, 4500)
         .then((res) => {
-          if (res && res.status === 200) {
+          const ct = (res.headers.get('content-type') || '').toLowerCase();
+          if (res && res.status === 200 && ct.includes('text/html')) {
             const clone = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', clone));
           }
@@ -120,20 +151,20 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. Default Stale-While-Revalidate for other same-origin GET requests
+  // 3. Default Network-First for other same-origin GET requests (never return HTML on failure)
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const networkPromise = fetch(event.request)
-        .then((res) => {
-          if (res && res.status === 200) {
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.status === 200) {
+          const ct = (res.headers.get('content-type') || '').toLowerCase();
+          if (!ct.includes('text/html')) {
             const clone = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
           }
-          return res;
-        })
-        .catch(() => cached || caches.match('/index.html'));
-      return cached || networkPromise;
-    })
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
 

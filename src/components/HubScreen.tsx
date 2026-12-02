@@ -40,7 +40,7 @@ interface HubScreenProps {
   onDismissJoinNotice?: () => void;
   onOpenRoom: (roomCode: string) => void;
   onOpenCreateDuel: (daily?: boolean) => void;
-  onJoinByCode: (code: string) => Promise<void> | void;
+  onJoinByCode: (code: string) => Promise<'ok' | 'full' | 'not_found'>;
   onOpenCollection: () => void;
   onStartTour?: () => void;
   onClaimQuest?: (questId: string) => void;
@@ -203,6 +203,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
   const [joinCode, setJoinCode] = useState('');
   const [joinError, setJoinError] = useState('');
   const [now, setNow] = useState<number>(() => Date.now());
+  const [joining, setJoining] = useState(false);
   const pwa = usePwaInstall();
 
   const levelInfo = getLevelInfo(profile.xp, locale);
@@ -247,57 +248,76 @@ export const HubScreen: React.FC<HubScreenProps> = ({
     month: 'short',
   }).format(new Date());
 
-  const handleJoinSubmit = (e: React.FormEvent) => {
+  const handleJoinSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (joining) return;
     const cleaned = joinCode.trim().toUpperCase();
-    if (cleaned.length < 4) {
+    if (cleaned.length < 4 || cleaned === 'WINE-42') {
       setJoinError(t('hub.joinError'));
       return;
     }
-    setShowJoinModal(false);
-    setJoinCode('');
-    onJoinByCode(cleaned);
+    setJoining(true);
+    try {
+      const result = await onJoinByCode(cleaned);
+      if (result === 'ok') {
+        setShowJoinModal(false);
+        setJoinCode('');
+        setJoinError('');
+      } else if (result === 'full') {
+        setJoinError(t('hub.roomFull'));
+      } else {
+        setJoinError(t('hub.roomNotFound', { code: cleaned }));
+      }
+    } finally {
+      setJoining(false);
+    }
   };
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-4 pb-8 pt-5">
+    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col overflow-x-hidden px-3.5 pb-8 pt-4 sm:px-4 sm:pt-5">
       {/* Zone 1 : En-tête (Profil & Progression) */}
-      <header data-tour="hub-profile" className="duo-card flex items-center justify-between gap-3 p-3.5">
+      <header
+        data-tour="hub-profile"
+        className="duo-card flex items-center justify-between gap-2 p-3 sm:gap-3 sm:p-3.5"
+      >
         <button
           type="button"
           onClick={onOpenCollection}
-          className="flex min-w-0 flex-1 items-center gap-3 text-left"
+          className="flex min-w-0 flex-1 items-center gap-2.5 text-left sm:gap-3"
         >
           <FigmaAvatar
             avatarId={profile.avatarId}
-            size={48}
+            size={44}
             ringColor={profile.color}
             frame={profile.activeFrame}
             onlineDot
           />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
-              <span className="truncate text-lg font-black" style={{ color: 'var(--text-primary)' }}>
+              <span
+                className="truncate text-base font-black sm:text-lg"
+                style={{ color: 'var(--text-primary)' }}
+              >
                 {profile.name}
               </span>
-              <span className="rounded-full bg-[var(--duo-blue-bg)] px-2 py-0.5 text-xs font-black text-[var(--duo-blue-text)]">
+              <span className="shrink-0 rounded-full bg-[var(--duo-blue-bg)] px-2 py-0.5 text-[11px] font-black text-[var(--duo-blue-text)] sm:text-xs">
                 {t('common.levelShort', { level: levelInfo.level })}
               </span>
             </div>
-            <p className="truncate text-sm font-extrabold text-[var(--text-muted)]">
+            <p className="truncate text-xs font-extrabold text-[var(--text-muted)] sm:text-sm">
               {levelInfo.title}
             </p>
           </div>
         </button>
 
         {/* Compteur Streaks & Étoiles */}
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <div
-            className="flex items-center gap-1 rounded-xl border-2 border-[var(--border-tile)] px-2.5 py-1.5"
+            className="flex items-center gap-1 rounded-xl border-2 border-[var(--border-tile)] px-2 py-1 sm:px-2.5 sm:py-1.5"
             title={t('hub.streakTooltip')}
           >
-            <FigmaFlameIcon size={18} />
-            <span className="text-base font-black" style={{ color: 'var(--text-primary)' }}>
+            <FigmaFlameIcon size={16} />
+            <span className="text-sm font-black sm:text-base" style={{ color: 'var(--text-primary)' }}>
               {profile.streak}
             </span>
           </div>
@@ -305,7 +325,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
             <button
               type="button"
               onClick={onOpenCollection}
-              className="flex items-center gap-1 rounded-xl border-2 px-2 py-1.5 transition active:scale-95"
+              className="flex items-center gap-1 rounded-xl border-2 px-1.5 py-1 transition active:scale-95 sm:px-2 sm:py-1.5"
               style={{
                 borderColor: 'var(--duo-blue)',
                 backgroundColor: 'var(--duo-blue-bg)',
@@ -320,16 +340,18 @@ export const HubScreen: React.FC<HubScreenProps> = ({
           <button
             type="button"
             onClick={onOpenCollection}
-            className="flex items-center gap-1 rounded-xl border-2 border-[var(--duo-gold)] bg-[var(--duo-gold-bg)] px-2.5 py-1.5 transition active:scale-95"
+            className="flex items-center gap-1 rounded-xl border-2 border-[var(--duo-gold)] bg-[var(--duo-gold-bg)] px-2 py-1 transition active:scale-95 sm:px-2.5 sm:py-1.5"
             title={t('hub.starsTooltip')}
           >
-            <Star className="h-4 w-4 fill-[#ffc800] text-[#e5a400]" />
-            <span className="text-base font-black text-[var(--duo-gold-text)]">{profile.stars}</span>
+            <Star className="h-3.5 w-3.5 fill-[#ffc800] text-[#e5a400] sm:h-4 sm:w-4" />
+            <span className="text-sm font-black text-[var(--duo-gold-text)] sm:text-base">
+              {profile.stars}
+            </span>
           </button>
           <button
             type="button"
             onClick={onOpenCollection}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-[var(--border-tile)] text-[var(--text-muted)] hover:text-[var(--duo-blue)]"
+            className="flex h-8 w-8 items-center justify-center rounded-xl border-2 border-[var(--border-tile)] text-[var(--text-muted)] hover:text-[var(--duo-blue)] sm:h-9 sm:w-9"
             aria-label={t('hub.collectionAria')}
             title={t('hub.collectionTooltip')}
           >
@@ -392,7 +414,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
 
       {/* Zone 2 : Parties en cours (Asynchrone & Temps réel) */}
       <section className="mt-6">
-        <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-[15px] font-black uppercase tracking-wider text-[var(--text-muted)]">
             {t('hub.activeGames', { count: activeRooms.length })}
           </h2>
@@ -896,7 +918,7 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                   setJoinCode(e.target.value.toUpperCase());
                   if (joinError) setJoinError('');
                 }}
-                placeholder="WINE-42"
+                placeholder="ABCD-12"
                 className="w-full rounded-2xl border-2 border-[var(--border-tile)] bg-[var(--bg-muted)] px-4 py-3.5 text-center text-xl font-black tracking-widest text-[var(--text-primary)] uppercase outline-none focus:border-[var(--duo-blue)] focus:bg-[var(--bg-surface)]"
                 autoFocus
               />
@@ -905,18 +927,13 @@ export const HubScreen: React.FC<HubScreenProps> = ({
                   {joinError}
                 </p>
               )}
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setJoinCode('WINE-42')}
-                  className="duo-btn duo-btn-white flex-1 py-3 text-[13px]"
-                >
-                  {t('hub.tryDemo')}
-                </button>
-                <button type="submit" className="duo-btn duo-btn-blue flex-1 py-3 text-[13px]">
-                  {t('hub.joinSubmit')}
-                </button>
-              </div>
+              <button
+                type="submit"
+                disabled={joining}
+                className="duo-btn duo-btn-blue w-full py-3.5 text-[14px] disabled:opacity-60"
+              >
+                {joining ? t('hub.joinChecking') : t('hub.joinSubmit')}
+              </button>
             </form>
           </div>
         </div>

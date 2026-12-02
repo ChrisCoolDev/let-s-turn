@@ -271,13 +271,23 @@ export function App() {
       const activeProfile = profileRef.current;
       if (!activeProfile) return;
       syncInFlight = true;
+      let timerId: number | undefined;
       try {
-        const updatedRooms = await refreshRemoteRooms(activeProfile, roomsRef.current);
+        const timeoutPromise = new Promise<null>((resolve) => {
+          timerId = window.setTimeout(() => resolve(null), 8000);
+        });
+        const updatedRooms = await Promise.race([
+          refreshRemoteRooms(activeProfile, roomsRef.current),
+          timeoutPromise,
+        ]);
         if (updatedRooms) {
           roomsRef.current = updatedRooms;
           setRooms(updatedRooms);
         }
+      } catch (err) {
+        console.warn('[App] Wake sync failed:', err);
       } finally {
+        if (timerId !== undefined) window.clearTimeout(timerId);
         syncInFlight = false;
       }
     };
@@ -379,14 +389,18 @@ export function App() {
         profileRef.current = joined.migratedProfile;
         setProfile(joined.migratedProfile);
       }
-      if (joined.status === 'full') {
+      if (joined.status === 'full' || joined.status === 'not_found') {
         const syncedRooms = joined.migratedProfile
           ? loadRooms(effectiveProfile)
           : roomsRef.current;
         roomsRef.current = syncedRooms;
         setRooms(syncedRooms);
         setScreen('hub');
-        showHubNotice(translate('hub.roomFull'));
+        showHubNotice(
+          joined.status === 'full'
+            ? translate('hub.roomFull')
+            : translate('hub.roomNotFound', { code: codeToJoin })
+        );
         return;
       }
       const baseRooms = joined.migratedProfile ? loadRooms(effectiveProfile) : roomsRef.current;
@@ -601,6 +615,23 @@ export function App() {
   const playerId = profile?.playerId ?? null;
   useEffect(() => {
     if (!playerId) return;
+    const areRoomsEquivalent = (a: GameRoom, b: GameRoom): boolean =>
+      a.status === b.status &&
+      a.currentWord === b.currentWord &&
+      a.currentTurnPlayerId === b.currentTurnPlayerId &&
+      a.moves.length === b.moves.length &&
+      a.undoPenaltyCount === b.undoPenaltyCount &&
+      a.hintsUsed === b.hintsUsed &&
+      a.partnerPlayer.playerId === b.partnerPlayer.playerId &&
+      a.partnerPlayer.name === b.partnerPlayer.name &&
+      a.hostPlayer.name === b.hostPlayer.name &&
+      a.autoPartnerEnabled === b.autoPartnerEnabled &&
+      Boolean(a.abandoned) === Boolean(b.abandoned) &&
+      a.lastTurnPass?.id === b.lastTurnPass?.id &&
+      (a.tempoCombo ?? 0) === (b.tempoCombo ?? 0) &&
+      Boolean(a.goldenLetterClaimed) === Boolean(b.goldenLetterClaimed) &&
+      (a.timeShieldsUsed ?? 0) === (b.timeShieldsUsed ?? 0);
+
     return subscribeRealtimeSync(
       playerId,
       (updatedRoom: GameRoom, meta?: RoomUpdateMeta) => {
@@ -711,9 +742,15 @@ export function App() {
           }
         }
 
+        if (existing && areRoomsEquivalent(existing, mergedRoom)) {
+          return;
+        }
+
         const next = { ...prev, [mergedRoom.code]: mergedRoom };
         roomsRef.current = next;
-        saveRooms(next);
+        if (meta?.source !== 'storage' && meta?.source !== 'local') {
+          saveRooms(next);
+        }
         setRooms(next);
 
         if (mergedRoom.status === 'completed' && existing?.status !== 'completed') {
@@ -1182,12 +1219,16 @@ export function App() {
         profileRef.current = joined.migratedProfile;
         setProfile(joined.migratedProfile);
       }
-      if (joined.status === 'full') {
+      if (joined.status === 'full' || joined.status === 'not_found') {
         const baseRooms = joined.migratedProfile ? loadRooms(effectiveProfile) : loadedRooms;
         roomsRef.current = baseRooms;
         setRooms(baseRooms);
         setScreen('hub');
-        showHubNotice(translate('hub.roomFull'));
+        showHubNotice(
+          joined.status === 'full'
+            ? translate('hub.roomFull')
+            : translate('hub.roomNotFound', { code: codeToJoin })
+        );
         return;
       }
       const baseRooms = joined.migratedProfile ? loadRooms(effectiveProfile) : loadedRooms;
@@ -1232,23 +1273,23 @@ export function App() {
     return newRoom;
   };
 
-  const handleJoinByCode = async (code: string) => {
-    if (!profile) return;
+  const handleJoinByCode = async (
+    code: string
+  ): Promise<'ok' | 'full' | 'not_found'> => {
+    if (!profile) return 'not_found';
     const joined = await joinRoomRemoteOrLocal(code, profile);
     const effectiveProfile = joined.migratedProfile ?? profile;
     if (joined.migratedProfile) {
       profileRef.current = joined.migratedProfile;
       setProfile(joined.migratedProfile);
     }
-    if (joined.status === 'full') {
+    if (joined.status === 'full' || joined.status === 'not_found') {
       const baseRooms = joined.migratedProfile
         ? loadRooms(effectiveProfile)
         : roomsRef.current;
       roomsRef.current = baseRooms;
       setRooms(baseRooms);
-      setScreen('hub');
-      showHubNotice(translate('hub.roomFull'));
-      return;
+      return joined.status;
     }
     const baseRooms = joined.migratedProfile
       ? loadRooms(effectiveProfile)
@@ -1259,6 +1300,7 @@ export function App() {
     setRooms(next);
     setActiveRoomCode(joined.room.code);
     setScreen(joined.room.status === 'completed' ? 'victory' : 'board');
+    return 'ok';
   };
 
   const handleUndoMove = (roomCode: string) => {

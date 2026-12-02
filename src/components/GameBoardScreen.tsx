@@ -618,15 +618,15 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
   const rows = keyboardLayout === 'AZERTY' ? AZERTY_ROWS : QWERTY_ROWS;
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col justify-between px-4 pb-5 pt-3.5">
+    <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col justify-between overflow-x-hidden px-3 pb-3 pt-2.5 sm:px-4 sm:pb-5 sm:pt-3.5">
       {/* TOP BAR épurée en 2 lignes : Retour + Barre de progression / Avatar + Flamme + Share */}
-      <header className="space-y-3">
+      <header className="space-y-2 sm:space-y-3">
         {/* Ligne 1 : Bouton retour + barre de progression verte */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={onBackToHub}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[var(--text-muted)] hover:bg-black/5"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[var(--text-muted)] hover:bg-black/5 sm:h-10 sm:w-10"
             aria-label={t('board.backAria')}
           >
             <ArrowLeft className="h-5 w-5 stroke-[2.75]" />
@@ -645,7 +645,7 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
             <button
               type="button"
               onClick={onStartTour}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[var(--text-muted)] transition hover:bg-black/5 hover:text-[var(--duo-blue)]"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[var(--text-muted)] transition hover:bg-black/5 hover:text-[var(--duo-blue)] sm:h-10 sm:w-10"
               aria-label={t('tour.replayAria')}
               title={t('tour.replayAria')}
             >
@@ -657,7 +657,7 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
             <button
               type="button"
               onClick={() => setShowEndConfirm(true)}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[var(--text-muted)] transition hover:bg-black/5 hover:text-[var(--duo-red)]"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[var(--text-muted)] transition hover:bg-black/5 hover:text-[var(--duo-red)] sm:h-10 sm:w-10"
               aria-label={t('board.endGameAria')}
               title={t('board.endGameAria')}
             >
@@ -668,10 +668,10 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
 
         {/* Ligne 2 : Avatar & statut du tour à gauche / Flamme + Share à droite */}
         <div data-tour="board-turn-status" className="flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
             <FigmaAvatar
               avatarId={partner.avatarId}
-              size={42}
+              size={40}
               ringColor={waitingForPartner ? undefined : partner.color}
               ringGapColor="var(--bg-app)"
               onlineDot={!waitingForPartner && partner.online}
@@ -679,9 +679,9 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
               isBot={isBot}
             />
             <div className="min-w-0 leading-tight">
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
                 <p
-                  className="truncate text-[17px] font-black"
+                  className="truncate text-[15px] font-black sm:text-[17px]"
                   style={{ color: waitingForPartner ? 'var(--text-muted)' : 'var(--text-primary)' }}
                 >
                   {waitingForPartner ? t('common.waiting') : partner.name}
@@ -875,11 +875,11 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
       </header>
 
       {/* CENTRE DU PLATEAU (Fidèle aux frames Figma 1:5 et 1:35) */}
-      <main className="my-2 flex flex-1 flex-col items-center justify-start pt-4">
+      <main className="my-1 flex min-h-0 flex-1 flex-col items-center justify-start overflow-y-auto pt-1.5 sm:my-2 sm:pt-4">
         {/* Titre Figma node 1:34 : "Let’s turn WINE to SLIM" */}
         <div data-tour="board-goal" className="flex flex-col items-center">
           <h1
-            className="text-center text-[22px] font-extrabold tracking-tight"
+            className="text-center text-[19px] font-extrabold tracking-tight sm:text-[22px]"
             style={{ color: 'var(--text-primary)' }}
           >
             Let&apos;s turn <span className="font-black">{room.startWord}</span> to{' '}
@@ -976,8 +976,8 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
         {/* Rangée de Tuiles 3D Tactiles */}
         <div
           data-tour="board-tiles"
-          className={`mt-4 flex w-full items-center justify-center ${
-            room.wordLength === 5 ? 'gap-2' : 'gap-2.5'
+          className={`mt-2.5 flex w-full items-center justify-center sm:mt-4 ${
+            room.wordLength === 5 ? 'gap-1.5 sm:gap-2' : 'gap-2 sm:gap-2.5'
           } ${shakeBoard ? 'animate-shake' : ''}`}
           role="group"
           aria-label={t('board.tilesGroupAria')}
@@ -991,8 +991,8 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
 
             const tileSizeClass =
               room.wordLength === 5
-                ? 'h-[54px] flex-1 max-w-[64px] text-[28px]'
-                : 'h-[58px] flex-1 max-w-[74px] text-[32px]';
+                ? 'h-[46px] flex-1 max-w-[64px] text-[22px] sm:h-[54px] sm:text-[28px]'
+                : 'h-[50px] flex-1 max-w-[74px] text-[26px] sm:h-[58px] sm:text-[32px]';
 
             let letterColor = 'var(--text-tile)';
             if (shakeBoard) {
@@ -1042,7 +1042,7 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
         {/* Vérification en direct que la lettre remplacée forme un mot qui a du sens */}
         {hasDraftChange && draftMeaning && (
           <div
-            className={`animate-pop-in mt-3 flex w-full items-start gap-2.5 rounded-2xl border-2 px-3.5 py-2.5 text-left ${
+            className={`animate-pop-in mt-2 flex w-full items-start gap-2 rounded-2xl border-2 px-3 py-2 text-left sm:mt-3 sm:gap-2.5 sm:px-3.5 sm:py-2.5 ${
               alreadyPlayedStep !== null
                 ? 'border-[var(--duo-gold)] bg-[var(--duo-gold-bg)] text-[var(--duo-gold-text)]'
                 : draftMeaning.valid
@@ -1060,7 +1060,7 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
               <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-[var(--duo-red)]" />
             )}
             <div className="min-w-0 flex-1 leading-snug">
-              <p className="text-[15px] font-black">
+              <p className="text-sm font-black sm:text-[15px]">
                 {alreadyPlayedStep !== null
                   ? alreadyPlayedStep === 0
                     ? t('board.draftAlreadyStart', { word: draftWord })
@@ -1069,7 +1069,7 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
                   ? t('board.draftValid', { word: draftWord })
                   : t('board.draftInvalid', { word: draftWord })}
               </p>
-              <p className="mt-0.5 truncate text-sm font-bold opacity-90">
+              <p className="mt-0.5 truncate text-xs font-bold opacity-90 sm:text-sm">
                 {alreadyPlayedStep !== null
                   ? t('board.draftAlreadyDesc')
                   : draftMeaning.valid
@@ -1081,9 +1081,9 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
         )}
 
         {/* Journal Conversationnel */}
-        <div className={`${hasDraftChange ? 'mt-2.5' : 'mt-4'} w-full space-y-1.5 text-center`}>
+        <div className={`${hasDraftChange ? 'mt-2' : 'mt-2.5 sm:mt-4'} w-full space-y-1 text-center sm:space-y-1.5`}>
           {recentMoves.length === 0 ? (
-            <p className="text-base font-bold text-[var(--text-muted)]">
+            <p className="text-sm font-bold text-[var(--text-muted)] sm:text-base">
               {t('board.startWordPromptPrefix')}{' '}
               <span className="text-[var(--text-primary)]">{room.startWord}</span>{' '}
               {t('board.startWordPromptSuffix')}
@@ -1092,7 +1092,7 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
             recentMoves.map((move, i) => (
               <p
                 key={move.id}
-                className={`text-base font-bold leading-snug ${
+                className={`text-sm font-bold leading-snug sm:text-base ${
                   i === 0 ? 'opacity-100' : 'opacity-70'
                 }`}
                 style={{ color: 'var(--text-muted)' }}
@@ -1104,8 +1104,8 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
 
           {/* Sens du mot actuellement posé sur le plateau */}
           {!hasDraftChange && currentWordMeaning?.valid && currentWordMeaning.definition && (
-            <div className="mx-auto mt-1.5 inline-flex max-w-full items-center gap-1.5 rounded-full border border-[var(--border-tile)] bg-[var(--bg-muted)] px-3.5 py-1.5 text-sm font-extrabold text-[var(--text-muted)]">
-              <BookOpen className="h-4 w-4 shrink-0 text-[var(--duo-blue)]" />
+            <div className="mx-auto mt-1 inline-flex max-w-full items-center gap-1.5 rounded-full border border-[var(--border-tile)] bg-[var(--bg-muted)] px-3 py-1 text-xs font-extrabold text-[var(--text-muted)] sm:mt-1.5 sm:px-3.5 sm:py-1.5 sm:text-sm">
+              <BookOpen className="h-3.5 w-3.5 shrink-0 text-[var(--duo-blue)] sm:h-4 sm:w-4" />
               <span className="truncate">
                 <strong className="text-[var(--text-primary)]">{room.currentWord}</strong> :{' '}
                 {currentWordMeaning.definition}
@@ -1116,7 +1116,7 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
 
         {/* Chaîne d'évolution verticale scrollable / dépliable */}
         {room.moves.length > 0 && (
-          <div className="mt-4 w-full">
+          <div className="mt-2.5 w-full sm:mt-4">
             <button
               type="button"
               onClick={() => setShowFullChain((v) => !v)}
@@ -1181,9 +1181,9 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
       </main>
 
       {/* BAS DU PLATEAU : Réactions + Aide (Indice + Undo) + Clavier AZERTY/QWERTY + Valider */}
-      <footer className="space-y-2.5">
+      <footer className="space-y-2 sm:space-y-2.5">
         {!waitingForPartner && room.status === 'active' && onSendReaction && (
-          <div className="flex items-center justify-center gap-1.5">
+          <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5">
             {(
               [
                 { id: 'nice' as const, Icon: ThumbsUp, color: 'var(--duo-green-text)' },
@@ -1200,7 +1200,7 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
                   type="button"
                   onClick={() => handleQuickReaction(id)}
                   aria-label={t('board.reactAria', { label })}
-                  className="inline-flex items-center gap-1 rounded-full border border-[var(--border-tile)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-black transition active:scale-95"
+                  className="inline-flex items-center gap-1 rounded-full border border-[var(--border-tile)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-black transition active:scale-95 sm:px-2.5 sm:py-1"
                   style={{
                     borderColor: isSent ? 'var(--duo-blue)' : undefined,
                     backgroundColor: isSent ? 'var(--duo-blue-bg)' : undefined,
@@ -1216,13 +1216,13 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
         )}
 
         {/* Barre d'aide & switch clavier */}
-        <div data-tour="board-tools" className="flex items-center justify-between gap-1.5">
-          <div className="flex items-center gap-1.5 sm:gap-2">
+        <div data-tour="board-tools" className="flex flex-wrap items-center justify-between gap-1.5">
+          <div className="flex flex-wrap items-center gap-1 sm:gap-2">
             <button
               type="button"
               onClick={handleHintClick}
               disabled={!canPlayManually || room.status === 'completed'}
-              className={`duo-btn flex items-center gap-1 px-2.5 py-2 text-xs sm:gap-1.5 sm:px-3.5 sm:py-2.5 sm:text-sm ${
+              className={`duo-btn flex items-center gap-1 px-2 py-1.5 text-[11px] sm:gap-1.5 sm:px-3.5 sm:py-2.5 sm:text-sm ${
                 !canPlayManually || room.status === 'completed'
                   ? 'duo-btn-disabled'
                   : 'duo-btn-white'
@@ -1230,8 +1230,8 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
             >
               <Lightbulb className="h-3.5 w-3.5 text-[#ffc800] sm:h-4 sm:w-4" />
               {t('board.hintButton')}
-              <span className="inline-flex items-center gap-0.5 rounded-full bg-[var(--duo-gold-bg)] px-1.5 py-0.5 text-[11px] font-black text-[var(--duo-gold-text)] sm:text-xs">
-                1 <Star className="h-3 w-3 fill-[#ffc800] text-[#e5a400]" />
+              <span className="inline-flex items-center gap-0.5 rounded-full bg-[var(--duo-gold-bg)] px-1 py-0.5 text-[10px] font-black text-[var(--duo-gold-text)] sm:px-1.5 sm:text-xs">
+                1 <Star className="h-2.5 w-2.5 fill-[#ffc800] text-[#e5a400] sm:h-3 sm:w-3" />
               </span>
             </button>
 
@@ -1239,7 +1239,7 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
               type="button"
               onClick={() => onUndoMove(room.code)}
               disabled={room.moves.length === 0 || room.status === 'completed'}
-              className={`duo-btn flex items-center gap-1 px-2.5 py-2 text-xs sm:gap-1.5 sm:px-3.5 sm:py-2.5 sm:text-sm ${
+              className={`duo-btn flex items-center gap-1 px-2 py-1.5 text-[11px] sm:gap-1.5 sm:px-3.5 sm:py-2.5 sm:text-sm ${
                 room.moves.length === 0 || room.status === 'completed'
                   ? 'duo-btn-disabled'
                   : 'duo-btn-white'
@@ -1256,7 +1256,7 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
                 onClick={handleShieldClick}
                 disabled={!canPlayManually || room.status === 'completed'}
                 title={t('board.shieldTooltip')}
-                className={`duo-btn flex items-center gap-1 px-2.5 py-2 text-xs sm:gap-1.5 sm:px-3 sm:py-2.5 sm:text-sm ${
+                className={`duo-btn flex items-center gap-1 px-2 py-1.5 text-[11px] sm:gap-1.5 sm:px-3 sm:py-2.5 sm:text-sm ${
                   !canPlayManually || room.status === 'completed'
                     ? 'duo-btn-disabled'
                     : 'duo-btn-white'
@@ -1272,8 +1272,8 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
               >
                 <ShieldPlus className="h-3.5 w-3.5 text-[var(--duo-blue)] sm:h-4 sm:w-4" />
                 <span>{t('board.shieldButton')}</span>
-                <span className="inline-flex items-center gap-0.5 rounded-full bg-[var(--duo-gold-bg)] px-1.5 py-0.5 text-[11px] font-black text-[var(--duo-gold-text)] sm:text-xs">
-                  1 <Star className="h-3 w-3 fill-[#ffc800] text-[#e5a400]" />
+                <span className="inline-flex items-center gap-0.5 rounded-full bg-[var(--duo-gold-bg)] px-1 py-0.5 text-[10px] font-black text-[var(--duo-gold-text)] sm:px-1.5 sm:text-xs">
+                  1 <Star className="h-2.5 w-2.5 fill-[#ffc800] text-[#e5a400] sm:h-3 sm:w-3" />
                 </span>
               </button>
             )}
@@ -1282,7 +1282,7 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
           <button
             type="button"
             onClick={() => setKeyboardLayout((l) => (l === 'AZERTY' ? 'QWERTY' : 'AZERTY'))}
-            className="shrink-0 rounded-xl border-2 border-[var(--border-tile)] px-2.5 py-2 text-xs font-black text-[var(--text-muted)] hover:text-[var(--text-primary)] sm:px-3 sm:text-[13px]"
+            className="shrink-0 rounded-xl border-2 border-[var(--border-tile)] px-2 py-1.5 text-[11px] font-black text-[var(--text-muted)] hover:text-[var(--text-primary)] sm:px-3 sm:py-2 sm:text-[13px]"
           >
             {keyboardLayout}
           </button>
@@ -1290,14 +1290,14 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
 
         {/* Clavier virtuel tactile style Duolingo / Wordle */}
         <div
-          className={`space-y-1.5 rounded-2xl p-1.5 transition-opacity ${
+          className={`space-y-1 rounded-2xl p-1 transition-opacity sm:space-y-1.5 sm:p-1.5 ${
             !canPlayManually && room.status === 'active' ? 'pointer-events-none opacity-50' : ''
           }`}
           style={{ backgroundColor: 'var(--bg-muted)' }}
           aria-disabled={!canPlayManually || room.status === 'completed'}
         >
           {rows.map((row, rIdx) => (
-            <div key={rIdx} className="flex justify-center gap-1">
+            <div key={rIdx} className="flex justify-center gap-[3px] sm:gap-1">
               {row.map((key) => {
                 const isActiveChar =
                   selectedIndex !== null && displayLetters[selectedIndex] === key && hasDraftChange;
@@ -1311,7 +1311,7 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
                     type="button"
                     disabled={!canPlayManually || room.status === 'completed'}
                     onClick={() => handleKeyPress(key)}
-                    className={`duo-key relative flex h-12 flex-1 items-center justify-center text-base font-black ${
+                    className={`duo-key relative flex h-10 flex-1 items-center justify-center text-sm font-black sm:h-12 sm:text-base ${
                       isActiveChar
                         ? '!border-[var(--duo-blue-shadow)] !bg-[var(--duo-blue)] !text-white'
                         : matchesTargetAtSelected
@@ -1333,10 +1333,10 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
                   type="button"
                   disabled={!canPlayManually || room.status === 'completed'}
                   onClick={handleBackspace}
-                  className="duo-key flex h-12 w-12 items-center justify-center bg-[var(--bg-muted)] text-[var(--text-primary)]"
+                  className="duo-key flex h-10 w-10 items-center justify-center bg-[var(--bg-muted)] text-[var(--text-primary)] sm:h-12 sm:w-12"
                   aria-label={t('board.backspaceAria')}
                 >
-                  <Delete className="h-5 w-5" />
+                  <Delete className="h-4 w-4 sm:h-5 sm:w-5" />
                 </button>
               )}
             </div>
@@ -1349,7 +1349,7 @@ export const GameBoardScreen: React.FC<GameBoardScreenProps> = ({
           data-tour="board-submit"
           onClick={handleValidate}
           disabled={room.status === 'active' && (!hasDraftChange || !canPlayManually)}
-          className={`duo-btn flex w-full items-center justify-center gap-2 py-4 text-[17px] ${
+          className={`duo-btn flex w-full items-center justify-center gap-2 py-3 text-[15px] sm:py-4 sm:text-[17px] ${
             room.status === 'completed'
               ? 'duo-btn-green'
               : hasDraftChange && canPlayManually

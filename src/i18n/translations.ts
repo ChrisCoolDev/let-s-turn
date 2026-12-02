@@ -56,11 +56,13 @@ export const fr = {
   'hub.joinWithCode': 'Rejoindre avec un code',
   'hub.joinModalTitle': 'Rejoindre un duel',
   'hub.joinModalHint':
-    'Entre le code envoyé par ton partenaire (ex : WINE-42 ou 4 caractères).',
-  'hub.joinError': 'Entre un code valide (ex : WINE-42 ou 4 lettres)',
-  'hub.tryDemo': 'Tester WINE-42',
+    'Entre le code envoyé par ton partenaire (ex : ABCD-12).',
+  'hub.joinError': 'Entre un code valide d’au moins 4 caractères.',
+  'hub.joinChecking': 'Recherche...',
   'hub.joinSubmit': 'Rejoindre',
   'hub.roomFull': 'Ce salon est déjà complet (2 joueurs).',
+  'hub.roomNotFound':
+    'Aucune partie trouvée avec le code « {code} ». Vérifie le code avec ton ami.',
 
   'createDuel.titleSetup': 'Configurer un duel',
   'createDuel.titleReady': 'Salon prêt',
@@ -563,11 +565,13 @@ export const en: Record<TranslationKey, string> = {
   'hub.startDuel': 'Start a duel',
   'hub.joinWithCode': 'Join with a code',
   'hub.joinModalTitle': 'Join a duel',
-  'hub.joinModalHint': 'Enter the code sent by your partner (e.g. WINE-42 or 4 letters).',
-  'hub.joinError': 'Enter a valid code (e.g. WINE-42 or 4 letters)',
-  'hub.tryDemo': 'Try WINE-42',
+  'hub.joinModalHint': 'Enter the code sent by your partner (e.g. ABCD-12).',
+  'hub.joinError': 'Enter a valid code of at least 4 characters.',
+  'hub.joinChecking': 'Checking...',
   'hub.joinSubmit': 'Join',
   'hub.roomFull': 'This room is already full (2 players).',
+  'hub.roomNotFound':
+    'No game found with code "{code}". Double-check the code with your friend.',
 
   'createDuel.titleSetup': 'Set up a duel',
   'createDuel.titleReady': 'Room ready',
