@@ -197,7 +197,7 @@ export async function ensureSupabaseSession(): Promise<string | null> {
 }
 
 function clampAvatarId(value: number | null | undefined): AvatarId {
-  if (typeof value === 'number' && value >= 0 && value <= 5) {
+  if (typeof value === 'number' && value >= 0 && value <= 9) {
     return value as AvatarId;
   }
   return 1;

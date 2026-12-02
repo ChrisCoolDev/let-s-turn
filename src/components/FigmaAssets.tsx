@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useId } from 'react';
+import { isChristmasAvatarId } from '../engine/christmas';
 import { useI18n } from '../i18n';
 import type { AvatarFrameId, AvatarId } from '../types/game';
 
@@ -323,6 +324,10 @@ export const AVATAR_LABELS: Record<AvatarId, string> = {
   3: 'Nana',
   4: 'Kylian',
   5: 'Carole',
+  6: 'Lutin',
+  7: 'Bonhomme',
+  8: 'Renne',
+  9: 'Père Noël',
 };
 
 const AVATAR_ACCENTS: Record<AvatarId, string> = {
@@ -332,6 +337,120 @@ const AVATAR_ACCENTS: Record<AvatarId, string> = {
   3: '#f59e0b',
   4: '#fb7185',
   5: '#ff4b8b',
+  6: '#16a34a',
+  7: '#0ea5e9',
+  8: '#d97706',
+  9: '#dc2626',
+};
+
+const ChristmasAvatarSvg: React.FC<{ avatarId: 6 | 7 | 8 | 9 }> = ({ avatarId }) => {
+  switch (avatarId) {
+    case 6: // Lutin
+      return (
+        <svg viewBox="0 0 64 64" className="h-full w-full" aria-hidden="true">
+          <rect width="64" height="64" fill="#DCFCE7" />
+          {/* Épaules */}
+          <path d="M12 64C14 50 22 45 32 45C42 45 50 50 52 64Z" fill="#16A34A" />
+          <path d="M22 46L32 53L42 46L39 42H25L22 46Z" fill="#DC2626" />
+          {/* Oreilles de lutin */}
+          <path d="M16 33L7 28L13 38Z" fill="#FDBA74" />
+          <path d="M48 33L57 28L51 38Z" fill="#FDBA74" />
+          {/* Visage */}
+          <circle cx="32" cy="35" r="15" fill="#FED7AA" />
+          <circle cx="24" cy="38" r="2.6" fill="#FB7185" opacity="0.45" />
+          <circle cx="40" cy="38" r="2.6" fill="#FB7185" opacity="0.45" />
+          {/* Yeux & sourire */}
+          <circle cx="26.5" cy="34" r="2.2" fill="#1F2937" />
+          <circle cx="37.5" cy="34" r="2.2" fill="#1F2937" />
+          <circle cx="27.2" cy="33.2" r="0.8" fill="#FFFFFF" />
+          <circle cx="38.2" cy="33.2" r="0.8" fill="#FFFFFF" />
+          <path d="M28 40C30 42.5 34 42.5 36 40" stroke="#9A3412" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+          {/* Bonnet pointu de lutin */}
+          <path d="M16 26C18 14 29 8 44 6C42 15 44 21 48 26Z" fill="#16A34A" />
+          <circle cx="45" cy="7" r="3.5" fill="#FACC15" />
+          <rect x="15" y="23" width="34" height="6" rx="3" fill="#FEF3C7" />
+        </svg>
+      );
+    case 7: // Bonhomme de neige
+      return (
+        <svg viewBox="0 0 64 64" className="h-full w-full" aria-hidden="true">
+          <rect width="64" height="64" fill="#E0F2FE" />
+          {/* Corps */}
+          <circle cx="32" cy="56" r="18" fill="#FFFFFF" stroke="#BAE6FD" strokeWidth="1.5" />
+          {/* Écharpe rouge */}
+          <rect x="17" y="42" width="30" height="7" rx="3.5" fill="#DC2626" />
+          <rect x="36" y="45" width="7" height="14" rx="3" fill="#B91C1C" />
+          {/* Tête */}
+          <circle cx="32" cy="31" r="14.5" fill="#FFFFFF" stroke="#BAE6FD" strokeWidth="1.5" />
+          {/* Yeux */}
+          <circle cx="26.5" cy="29" r="2.2" fill="#0F172A" />
+          <circle cx="37.5" cy="29" r="2.2" fill="#0F172A" />
+          {/* Carotte */}
+          <path d="M31 32L42 34.5L31 36.5Z" fill="#F97316" />
+          {/* Sourire */}
+          <circle cx="27" cy="38.5" r="1.3" fill="#0F172A" />
+          <circle cx="30" cy="40" r="1.3" fill="#0F172A" />
+          <circle cx="34" cy="40" r="1.3" fill="#0F172A" />
+          <circle cx="37" cy="38.5" r="1.3" fill="#0F172A" />
+          {/* Bonnet d'hiver */}
+          <path d="M18 22C19 12 25 8 32 8C39 8 45 12 46 22Z" fill="#16A34A" />
+          <circle cx="32" cy="7.5" r="3.5" fill="#FFFFFF" />
+          <rect x="16.5" y="19" width="31" height="5.5" rx="2.75" fill="#DC2626" />
+        </svg>
+      );
+    case 8: // Renne
+      return (
+        <svg viewBox="0 0 64 64" className="h-full w-full" aria-hidden="true">
+          <rect width="64" height="64" fill="#FEF3C7" />
+          {/* Bois */}
+          <path d="M22 20L16 8M19 14L13 13M19 14L23 10" stroke="#78350F" strokeWidth="3.2" strokeLinecap="round" />
+          <path d="M42 20L48 8M45 14L51 13M45 14L41 10" stroke="#78350F" strokeWidth="3.2" strokeLinecap="round" />
+          {/* Oreilles */}
+          <ellipse cx="16" cy="28" rx="5.5" ry="3.2" transform="rotate(-22 16 28)" fill="#92400E" />
+          <ellipse cx="48" cy="28" rx="5.5" ry="3.2" transform="rotate(22 48 28)" fill="#92400E" />
+          {/* Épaules & collier à grelot */}
+          <path d="M14 64C16 51 22 47 32 47C42 47 48 51 50 64Z" fill="#92400E" />
+          <rect x="20" y="45" width="24" height="5.5" rx="2.75" fill="#16A34A" />
+          <circle cx="32" cy="51.5" r="3.5" fill="#FACC15" />
+          {/* Visage */}
+          <circle cx="32" cy="33" r="14.5" fill="#B45309" />
+          <ellipse cx="32" cy="39.5" rx="10" ry="7.5" fill="#FDE68A" />
+          {/* Yeux */}
+          <circle cx="26" cy="29.5" r="2.3" fill="#1F2937" />
+          <circle cx="38" cy="29.5" r="2.3" fill="#1F2937" />
+          <circle cx="26.7" cy="28.7" r="0.8" fill="#FFFFFF" />
+          <circle cx="38.7" cy="28.7" r="0.8" fill="#FFFFFF" />
+          {/* Nez rouge */}
+          <circle cx="32" cy="36.5" r="4.6" fill="#EF4444" />
+          <circle cx="30.5" cy="35" r="1.4" fill="#FCA5A5" />
+        </svg>
+      );
+    case 9: // Père Noël
+      return (
+        <svg viewBox="0 0 64 64" className="h-full w-full" aria-hidden="true">
+          <rect width="64" height="64" fill="#FEE2E2" />
+          {/* Manteau rouge */}
+          <path d="M10 64C12 49 21 44 32 44C43 44 52 49 54 64Z" fill="#DC2626" />
+          {/* Visage */}
+          <circle cx="32" cy="32" r="14" fill="#FED7AA" />
+          {/* Yeux */}
+          <circle cx="26.5" cy="29" r="2.1" fill="#1F2937" />
+          <circle cx="37.5" cy="29" r="2.1" fill="#1F2937" />
+          <circle cx="27.1" cy="28.3" r="0.7" fill="#FFFFFF" />
+          <circle cx="38.1" cy="28.3" r="0.7" fill="#FFFFFF" />
+          {/* Barbe blanche touffue */}
+          <path d="M16 33C16 47 23 55 32 55C41 55 48 47 48 33C44 36 39 36 32 36C25 36 20 36 16 33Z" fill="#FFFFFF" />
+          {/* Moustache & nez rougeaud */}
+          <ellipse cx="27.5" cy="36" rx="5.5" ry="2.6" fill="#F8FAFC" />
+          <ellipse cx="36.5" cy="36" rx="5.5" ry="2.6" fill="#F8FAFC" />
+          <circle cx="32" cy="33" r="3" fill="#FB7185" />
+          {/* Bonnet du Père Noël */}
+          <path d="M16 24C18 11 29 6 44 8C42 15 44 19 48 24Z" fill="#DC2626" />
+          <circle cx="47" cy="11" r="4" fill="#FFFFFF" />
+          <rect x="15" y="21" width="34" height="6" rx="3" fill="#FFFFFF" />
+        </svg>
+      );
+  }
 };
 
 export const FigmaAvatar: React.FC<AvatarProps> = ({
@@ -385,6 +504,7 @@ export const FigmaAvatar: React.FC<AvatarProps> = ({
   const gap = size >= 48 ? 2 : 1.5;
   const ring = size >= 48 ? 2.5 : 2;
   const dotSize = Math.max(10, Math.round(size * 0.27));
+  const useChristmasSvg = !isBot && isChristmasAvatarId(avatarId);
   const imgSrc = isBot ? '/avatars/avatar-miyu.png' : `/avatars/avatar-${avatarId}.png`;
   const imgAlt = isBot ? 'Miyu' : AVATAR_LABELS[avatarId];
 
@@ -443,12 +563,16 @@ export const FigmaAvatar: React.FC<AvatarProps> = ({
             'inset 0 0 0 1px color-mix(in srgb, var(--text-primary) 10%, transparent)',
         }}
       >
-        <img
-          src={imgSrc}
-          alt={imgAlt}
-          className="h-full w-full object-cover"
-          draggable={false}
-        />
+        {useChristmasSvg ? (
+          <ChristmasAvatarSvg avatarId={avatarId} />
+        ) : (
+          <img
+            src={imgSrc}
+            alt={imgAlt}
+            className="h-full w-full object-cover"
+            draggable={false}
+          />
+        )}
       </div>
       {onlineDot && (
         <span
@@ -464,4 +588,238 @@ export const FigmaAvatar: React.FC<AvatarProps> = ({
       )}
     </div>
   );
+};
+
+export const ChristmasHollyIcon: React.FC<{ size?: number; className?: string }> = ({
+  size = 24,
+  className = '',
+}) => (
+  <svg
+    width={size}
+    height={Math.round((size * 24) / 28)}
+    viewBox="0 0 28 24"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    className={className}
+    aria-hidden="true"
+  >
+    <path
+      d="M14 13C10 6 4 6 2 11C5 13 6 16 4 19C9 19 12 16 14 13Z"
+      fill="#15803D"
+      stroke="#14532D"
+      strokeWidth="1.4"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M14 13C18 6 24 6 26 11C23 13 22 16 24 19C19 19 16 16 14 13Z"
+      fill="#22C55E"
+      stroke="#14532D"
+      strokeWidth="1.4"
+      strokeLinejoin="round"
+    />
+    <circle cx="11.5" cy="14" r="3" fill="#DC2626" />
+    <circle cx="16.5" cy="14" r="3" fill="#EF4444" />
+    <circle cx="14" cy="10.2" r="3.1" fill="#EF4444" />
+    <circle cx="13.2" cy="9.2" r="0.9" fill="#FFFFFF" opacity="0.8" />
+    <circle cx="10.8" cy="13.1" r="0.8" fill="#FFFFFF" opacity="0.75" />
+    <circle cx="15.8" cy="13.1" r="0.8" fill="#FFFFFF" opacity="0.75" />
+  </svg>
+);
+
+export type DuelIllustrationKind =
+  | 'flag-en'
+  | 'flag-fr'
+  | 'tiles-4'
+  | 'tiles-5'
+  | 'format-random'
+  | 'format-daily'
+  | 'mode-coop'
+  | 'mode-duel'
+  | 'opponent-friend'
+  | 'tier-apprentice'
+  | 'tier-grandmaster'
+  | 'tier-locked';
+
+export const DuelIllustration: React.FC<{
+  kind: DuelIllustrationKind;
+  size?: number;
+  className?: string;
+}> = ({ kind, size = 28, className = '' }) => {
+  const clipId = useId().replace(/:/g, '');
+  switch (kind) {
+    case 'flag-fr':
+      return (
+        <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <rect x="3" y="6" width="26" height="21" rx="6" fill="#CBD5E1" />
+          <clipPath id={`clip-fr-${clipId}`}>
+            <rect x="3" y="5" width="26" height="19" rx="5.5" />
+          </clipPath>
+          <g clipPath={`url(#clip-fr-${clipId})`}>
+            <rect x="3" y="5" width="9" height="19" fill="#2563EB" />
+            <rect x="12" y="5" width="8" height="19" fill="#FFFFFF" />
+            <rect x="20" y="5" width="9" height="19" fill="#EF4444" />
+          </g>
+          <rect x="3" y="5" width="26" height="19" rx="5.5" fill="none" stroke="#1E293B" strokeOpacity="0.14" strokeWidth="1.5" />
+        </svg>
+      );
+
+    case 'flag-en':
+      return (
+        <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <rect x="3" y="6" width="26" height="21" rx="6" fill="#1E3A8A" />
+          <clipPath id={`clip-en-${clipId}`}>
+            <rect x="3" y="5" width="26" height="19" rx="5.5" />
+          </clipPath>
+          <g clipPath={`url(#clip-en-${clipId})`}>
+            <rect x="3" y="5" width="26" height="19" fill="#1D4ED8" />
+            <path d="M2 5L30 24M30 5L2 24" stroke="#FFFFFF" strokeWidth="4.5" />
+            <path d="M2 5L30 24M30 5L2 24" stroke="#EF4444" strokeWidth="2" />
+            <path d="M16 5V24M3 14.5H29" stroke="#FFFFFF" strokeWidth="6" />
+            <path d="M16 5V24M3 14.5H29" stroke="#EF4444" strokeWidth="3.2" />
+          </g>
+          <rect x="3" y="5" width="26" height="19" rx="5.5" fill="none" stroke="#1E293B" strokeOpacity="0.14" strokeWidth="1.5" />
+        </svg>
+      );
+
+    case 'tiles-4':
+      return (
+        <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <rect x="4" y="6" width="24" height="22" rx="6" fill="#46A302" />
+          <rect x="4" y="4" width="24" height="21" rx="6" fill="#58CC02" />
+          <rect x="6" y="5.5" width="20" height="4" rx="2" fill="#FFFFFF" opacity="0.22" />
+          <text
+            x="16"
+            y="20"
+            textAnchor="middle"
+            fontSize="14"
+            fontWeight="900"
+            fill="#FFFFFF"
+            fontFamily="Nunito, sans-serif"
+          >
+            4
+          </text>
+        </svg>
+      );
+
+    case 'tiles-5':
+      return (
+        <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <rect x="4" y="6" width="24" height="22" rx="6" fill="#7E22CE" />
+          <rect x="4" y="4" width="24" height="21" rx="6" fill="#A855F7" />
+          <rect x="6" y="5.5" width="20" height="4" rx="2" fill="#FFFFFF" opacity="0.22" />
+          <text
+            x="16"
+            y="20"
+            textAnchor="middle"
+            fontSize="14"
+            fontWeight="900"
+            fill="#FFFFFF"
+            fontFamily="Nunito, sans-serif"
+          >
+            5
+          </text>
+          <circle cx="24" cy="8" r="2.2" fill="#FACC15" />
+        </svg>
+      );
+
+    case 'format-random':
+      return (
+        <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <rect x="4" y="6" width="24" height="22" rx="6" fill="#1899D6" />
+          <rect x="4" y="4" width="24" height="21" rx="6" fill="#1CB0F6" />
+          <rect x="7.5" y="7.5" width="17" height="14" rx="4" fill="#FFFFFF" />
+          <circle cx="12" cy="11.5" r="2" fill="#1CB0F6" />
+          <circle cx="20" cy="11.5" r="2" fill="#FF9600" />
+          <circle cx="16" cy="14.5" r="2" fill="#58CC02" />
+          <circle cx="12" cy="17.5" r="2" fill="#FF9600" />
+          <circle cx="20" cy="17.5" r="2" fill="#1CB0F6" />
+        </svg>
+      );
+
+    case 'format-daily':
+      return (
+        <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <rect x="4" y="6" width="24" height="22" rx="6" fill="#CC7800" />
+          <rect x="4" y="4" width="24" height="21" rx="6" fill="#FF9600" />
+          <rect x="4" y="4" width="24" height="7" rx="5" fill="#FACC15" />
+          <rect x="10" y="2" width="3" height="5" rx="1.5" fill="#78350F" />
+          <rect x="19" y="2" width="3" height="5" rx="1.5" fill="#78350F" />
+          <path
+            d="M16 12.2L17.6 15.4L21.1 15.9L18.5 18.4L19.1 21.9L16 20.2L12.9 21.9L13.5 18.4L10.9 15.9L14.4 15.4Z"
+            fill="#FFF7D6"
+          />
+        </svg>
+      );
+
+    case 'mode-coop':
+      return (
+        <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <path d="M16 3L27 7.5V15.5C27 22.5 22 27.5 16 29.5C10 27.5 5 22.5 5 15.5V7.5L16 3Z" fill="#46A302" transform="translate(0 1.5)" />
+          <path d="M16 3L27 7.5V15.5C27 22.5 22 27.5 16 29.5C10 27.5 5 22.5 5 15.5V7.5L16 3Z" fill="#58CC02" />
+          <path
+            d="M16 22.2C16 22.2 10.2 18.3 10.2 14.3C10.2 12.4 11.7 11 13.5 11C14.6 11 15.5 11.6 16 12.4C16.5 11.6 17.4 11 18.5 11C20.3 11 21.8 12.4 21.8 14.3C21.8 18.3 16 22.2 16 22.2Z"
+            fill="#FFFFFF"
+          />
+        </svg>
+      );
+
+    case 'mode-duel':
+      return (
+        <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <path d="M16 3L27 7.5V15.5C27 22.5 22 27.5 16 29.5C10 27.5 5 22.5 5 15.5V7.5L16 3Z" fill="#CC7800" transform="translate(0 1.5)" />
+          <path d="M16 3L27 7.5V15.5C27 22.5 22 27.5 16 29.5C10 27.5 5 22.5 5 15.5V7.5L16 3Z" fill="#FF9600" />
+          <path d="M11 21L21 11M21 21L11 11" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" />
+          <path d="M10.5 17.5L14.5 21.5M21.5 17.5L17.5 21.5" stroke="#FEF08A" strokeWidth="2.4" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'opponent-friend':
+      return (
+        <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <circle cx="21" cy="11.5" r="4.5" fill="#58CC02" />
+          <path d="M14.5 26C15 21 17.5 18.5 21.5 18.5C25.5 18.5 27.5 21 28 26Z" fill="#58CC02" />
+          <circle cx="11.5" cy="12" r="5" fill="#1CB0F6" stroke="#FFFFFF" strokeWidth="1.5" />
+          <path d="M4.5 27C5 21.5 7.8 18.5 11.5 18.5C15.2 18.5 18 21.5 18.5 27Z" fill="#1CB0F6" stroke="#FFFFFF" strokeWidth="1.5" />
+        </svg>
+      );
+
+    case 'tier-apprentice':
+      return (
+        <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <circle cx="16" cy="17" r="10.5" fill="#46A302" />
+          <circle cx="16" cy="15.5" r="10.5" fill="#58CC02" />
+          <path
+            d="M16 9.5L17.8 13.1L21.8 13.7L18.9 16.5L19.6 20.5L16 18.6L12.4 20.5L13.1 16.5L10.2 13.7L14.2 13.1Z"
+            fill="#FACC15"
+          />
+        </svg>
+      );
+
+    case 'tier-grandmaster':
+      return (
+        <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <path
+            d="M4 23L2.5 10L10 15L16 6L22 15L29.5 10L28 23H4Z"
+            fill="#CC7800"
+            transform="translate(0 1.5)"
+          />
+          <path d="M4 23L2.5 10L10 15L16 6L22 15L29.5 10L28 23H4Z" fill="#FFC800" />
+          <rect x="4" y="21.5" width="24" height="3.5" rx="1.75" fill="#E5A400" />
+          <circle cx="16" cy="16.5" r="2.3" fill="#EF4444" />
+          <circle cx="9.5" cy="18" r="1.6" fill="#22C55E" />
+          <circle cx="22.5" cy="18" r="1.6" fill="#38BDF8" />
+        </svg>
+      );
+
+    case 'tier-locked':
+      return (
+        <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <path d="M10.5 14V10.5C10.5 7.5 12.8 5 16 5C19.2 5 21.5 7.5 21.5 10.5V14" stroke="#94A3B8" strokeWidth="3.2" strokeLinecap="round" fill="none" />
+          <rect x="7" y="13.5" width="18" height="14.5" rx="4.5" fill="#94A3B8" />
+          <rect x="7" y="12.5" width="18" height="13.5" rx="4.5" fill="#CBD5E1" />
+          <circle cx="16" cy="18.5" r="2" fill="#475569" />
+          <rect x="15" y="19.5" width="2" height="3.5" rx="1" fill="#475569" />
+        </svg>
+      );
+  }
 };

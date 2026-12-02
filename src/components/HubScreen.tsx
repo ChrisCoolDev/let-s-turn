@@ -13,8 +13,9 @@ import {
   Swords,
   X,
 } from 'lucide-react';
-import { FigmaAvatar, FigmaFlameIcon } from './FigmaAssets';
+import { ChristmasHollyIcon, FigmaAvatar, FigmaFlameIcon } from './FigmaAssets';
 import { WordTiles } from './WordTiles';
+import { isChristmasSeason } from '../engine/christmas';
 import {
   computeDuelScores,
   DAILY_CHEST_STARS,
@@ -278,8 +279,14 @@ export const HubScreen: React.FC<HubScreenProps> = ({
       {/* Zone 1 : En-tête (Profil & Progression) */}
       <header
         data-tour="hub-profile"
-        className="duo-card flex items-center justify-between gap-2 p-3 sm:gap-3 sm:p-3.5"
+        className="duo-card relative flex items-center justify-between gap-2 p-3 sm:gap-3 sm:p-3.5"
       >
+        {isChristmasSeason() && (
+          <ChristmasHollyIcon
+            size={24}
+            className="pointer-events-none absolute -right-2 -top-2.5 drop-shadow-sm"
+          />
+        )}
         <button
           type="button"
           onClick={onOpenCollection}

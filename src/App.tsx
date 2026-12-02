@@ -1,11 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppTour, type TourStep } from './components/AppTour';
+import { ChristmasAtmosphere } from './components/ChristmasAtmosphere';
 import { CollectionProfileScreen } from './components/CollectionProfileScreen';
 import { CreateDuelSheet } from './components/CreateDuelSheet';
 import { GameBoardScreen } from './components/GameBoardScreen';
 import { HubScreen } from './components/HubScreen';
 import { OnboardingScreen } from './components/OnboardingScreen';
 import { VictoryScreen } from './components/VictoryScreen';
+import {
+  isChristmasSeason,
+  isClassicAvatarId,
+} from './engine/christmas';
 import {
   applyXpWithLevelUp,
   computeDuelScores,
@@ -187,12 +192,14 @@ export function App() {
   profileRef.current = profile;
 
   // Sync theme + tile style attributes to <html> + mobile PWA status bar theme-color
+  const christmasActive = isChristmasSeason();
   useEffect(() => {
-    const theme = profile?.activeTheme ?? 'classic';
+    const theme = christmasActive ? 'christmas' : profile?.activeTheme ?? 'classic';
     const tileStyle = profile?.activeTileStyle ?? 'classic';
     document.documentElement.setAttribute('data-theme', theme);
     document.documentElement.setAttribute('data-tile-style', tileStyle);
-    const themeColors: Record<ThemeId, string> = {
+    const themeColors: Record<ThemeId | 'christmas', string> = {
+      christmas: '#d2eadc',
       classic: '#ffffff',
       oled: '#000000',
       cyberpunk: '#0d0f1a',
@@ -203,7 +210,8 @@ export function App() {
       arcade: '#180d2e',
     };
     const isDarkTheme =
-      theme === 'oled' || theme === 'cyberpunk' || theme === 'royal' || theme === 'arcade';
+      !christmasActive &&
+      (theme === 'oled' || theme === 'cyberpunk' || theme === 'royal' || theme === 'arcade');
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
       metaTheme.setAttribute('content', themeColors[theme] ?? '#ffffff');
@@ -212,7 +220,7 @@ export function App() {
     if (metaAppleBar) {
       metaAppleBar.setAttribute('content', isDarkTheme ? 'black-translucent' : 'default');
     }
-  }, [profile?.activeTheme, profile?.activeTileStyle]);
+  }, [christmasActive, profile?.activeTheme, profile?.activeTileStyle]);
 
   // Mobile Back button / swipe-back gesture navigation (prevents accidental PWA exit on Android/iOS)
   const isPoppingHistoryRef = useRef(false);
@@ -1589,6 +1597,49 @@ export function App() {
     return true;
   };
 
+  const handleSelectAvatar = (avatarId: AvatarId): boolean => {
+    const active = profileRef.current;
+    if (!active) return false;
+    const allowed =
+      isClassicAvatarId(avatarId) ||
+      (isChristmasSeason() && active.unlockedAvatars.includes(avatarId));
+    if (!allowed) return false;
+
+    const updated: PlayerProfile = {
+      ...active,
+      avatarId,
+      baseAvatarId: isClassicAvatarId(avatarId) ? avatarId : active.baseAvatarId ?? 1,
+    };
+    profileRef.current = updated;
+    saveProfile(updated);
+    setProfile(updated);
+
+    const prevRooms = roomsRef.current;
+    let roomChanged = false;
+    const nextRooms: Record<string, GameRoom> = { ...prevRooms };
+    for (const [code, room] of Object.entries(prevRooms)) {
+      if (room.hostPlayer.playerId === active.playerId) {
+        nextRooms[code] = {
+          ...room,
+          hostPlayer: { ...room.hostPlayer, avatarId },
+        };
+        roomChanged = true;
+      } else if (room.partnerPlayer.playerId === active.playerId) {
+        nextRooms[code] = {
+          ...room,
+          partnerPlayer: { ...room.partnerPlayer, avatarId },
+        };
+        roomChanged = true;
+      }
+    }
+    if (roomChanged) {
+      roomsRef.current = nextRooms;
+      saveRooms(nextRooms);
+      setRooms(nextRooms);
+    }
+    return true;
+  };
+
   const handleUseTimeShield = (roomCode: string): boolean => {
     const active = profileRef.current;
     const room = roomsRef.current[roomCode];
@@ -1980,15 +2031,22 @@ export function App() {
 
   if (!profile) {
     return (
-      <OnboardingScreen
-        pendingJoinCode={pendingJoinCode}
-        onComplete={handleOnboardingComplete}
-      />
+      <>
+        <ChristmasAtmosphere active={christmasActive} />
+        <OnboardingScreen
+          pendingJoinCode={pendingJoinCode}
+          onComplete={handleOnboardingComplete}
+        />
+      </>
     );
   }
 
   return (
-    <div className="min-h-dvh w-full" style={{ backgroundColor: 'var(--bg-app)' }}>
+    <div
+      className="min-h-dvh w-full"
+      style={{ backgroundColor: christmasActive ? 'transparent' : 'var(--bg-app)' }}
+    >
+      <ChristmasAtmosphere active={christmasActive} />
       {screen === 'hub' && (
         <HubScreen
           profile={profile}
@@ -2084,6 +2142,7 @@ export function App() {
           onBuyOrActivateParticle={handleBuyOrActivateParticle}
           onBuyOrActivateTileStyle={handleBuyOrActivateTileStyle}
           onBuyOrActivateAvatarFrame={handleBuyOrActivateAvatarFrame}
+          onSelectAvatar={handleSelectAvatar}
           onBuyStreakFreeze={handleBuyStreakFreeze}
         />
       )}

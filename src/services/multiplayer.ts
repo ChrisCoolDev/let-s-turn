@@ -4,6 +4,7 @@ import {
   getLocalDateString,
   normalizeProfile,
 } from '../engine/gamification';
+import { isClassicAvatarId } from '../engine/christmas';
 import {
   findShortestPath,
   findShortestPathExcluding,
@@ -180,6 +181,7 @@ export function createInitialProfile(
     playerId: explicitPlayerId || generateUuid(),
     name: name.trim() || 'Alex',
     avatarId,
+    baseAvatarId: isClassicAvatarId(avatarId) ? avatarId : 1,
     color,
     xp: 0,
     stars: 5,

@@ -2,21 +2,18 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowRight,
-  Bot,
   Check,
   Copy,
-  Crown,
-  Flame,
-  Lock,
   Play,
-  Shuffle,
-  Sparkles,
-  Swords,
-  Users,
   X,
 } from 'lucide-react';
 import { BOT_DIFFICULTIES } from '../engine/gamification';
-import { ShareIcon } from './FigmaAssets';
+import {
+  DuelIllustration,
+  FigmaAvatar,
+  FigmaFlameIcon,
+  ShareIcon,
+} from './FigmaAssets';
 import { WordTiles } from './WordTiles';
 import { useI18n } from '../i18n';
 import { requestNotificationPermissionOnGesture } from '../services/multiplayer';
@@ -55,17 +52,17 @@ const PREVIEW_PAIRS: Record<Language, Record<WordLength, { start: string; target
 interface OptionTileProps {
   active: boolean;
   accentVar: '--duo-blue' | '--duo-green' | '--duo-orange';
-  badge: React.ReactNode;
+  illustration: React.ReactNode;
   title: string;
   subtitle?: string;
   onClick: () => void;
 }
 
-/** Tuile de sélection tactile partagée entre les groupes d'options du duel */
+/** Tuile de sélection tactile illustrée dans le style vectoriel Duolingo */
 const OptionTile: React.FC<OptionTileProps> = ({
   active,
   accentVar,
-  badge,
+  illustration,
   title,
   subtitle,
   onClick,
@@ -74,40 +71,49 @@ const OptionTile: React.FC<OptionTileProps> = ({
     type="button"
     onClick={onClick}
     aria-pressed={active}
-    className="flex items-center gap-2.5 rounded-2xl border-2 px-3.5 py-2.5 text-left transition active:translate-y-0.5"
+    className="relative flex items-center gap-3 rounded-2xl border-2 px-3 py-2.5 text-left transition active:translate-y-0.5"
     style={{
       backgroundColor: active
-        ? `color-mix(in srgb, var(${accentVar}) 12%, var(--bg-tile))`
+        ? `color-mix(in srgb, var(${accentVar}) 11%, var(--bg-tile))`
         : 'var(--bg-tile)',
       borderColor: active ? `var(${accentVar})` : 'var(--border-tile)',
       borderBottomWidth: active ? 5 : 4,
     }}
   >
     <span
-      className="flex h-7 min-w-7 shrink-0 items-center justify-center rounded-lg px-1.5 text-xs font-black"
+      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
       style={{
-        backgroundColor: active ? `var(${accentVar})` : 'var(--bg-muted)',
-        color: active ? '#ffffff' : 'var(--text-muted)',
+        backgroundColor: active
+          ? `color-mix(in srgb, var(${accentVar}) 16%, var(--bg-surface))`
+          : 'var(--bg-muted)',
       }}
     >
-      {badge}
+      {illustration}
     </span>
-    <div className="min-w-0 leading-tight">
-      <p className="text-[15px] font-black" style={{ color: 'var(--text-primary)' }}>
+    <div className="min-w-0 flex-1 pr-4 leading-tight">
+      <p className="truncate text-[14px] font-black sm:text-[15px]" style={{ color: 'var(--text-primary)' }}>
         {title}
       </p>
       {subtitle && (
-        <p className="truncate text-xs font-bold" style={{ color: 'var(--text-muted)' }}>
+        <p className="mt-0.5 truncate text-xs font-bold" style={{ color: 'var(--text-muted)' }}>
           {subtitle}
         </p>
       )}
     </div>
+    {active && (
+      <span
+        className="absolute right-2.5 top-2.5 flex h-4 w-4 items-center justify-center rounded-full text-white"
+        style={{ backgroundColor: `var(${accentVar})` }}
+      >
+        <Check className="h-2.5 w-2.5 stroke-[3.5]" />
+      </span>
+    )}
   </button>
 );
 
 const SectionLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <span
-    className="mb-2 block text-xs font-black uppercase tracking-wider"
+    className="mb-1.5 block text-xs font-black uppercase tracking-wider"
     style={{ color: 'var(--text-muted)' }}
   >
     {children}
@@ -210,7 +216,7 @@ export const CreateDuelSheet: React.FC<CreateDuelSheetProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="create-duel-title"
-        className="animate-sheet-up max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl border-t-2 px-4 pb-7 pt-5 shadow-2xl sm:rounded-3xl sm:border-2 sm:p-5"
+        className="animate-sheet-up max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl border-t-2 px-4 pb-6 pt-4 shadow-2xl sm:rounded-3xl sm:border-2 sm:p-5"
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderColor: 'var(--border-tile)',
@@ -218,7 +224,7 @@ export const CreateDuelSheet: React.FC<CreateDuelSheetProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         <div
-          className="mx-auto mb-3.5 h-1 w-10 rounded-full opacity-35 sm:hidden"
+          className="mx-auto mb-3 h-1 w-10 rounded-full opacity-35 sm:hidden"
           style={{ backgroundColor: 'var(--text-muted)' }}
         />
 
@@ -242,10 +248,10 @@ export const CreateDuelSheet: React.FC<CreateDuelSheetProps> = ({
         </div>
 
         {!createdRoom ? (
-          <div className="mt-4 space-y-4">
+          <div className="mt-3.5 space-y-3.5">
             {/* Aperçu en direct du format sélectionné */}
             <div
-              className="rounded-2xl border-2 px-3 py-3.5"
+              className="rounded-2xl border-2 px-3 py-2.5"
               style={{
                 backgroundColor: 'var(--bg-muted)',
                 borderColor: 'var(--border-tile)',
@@ -269,7 +275,7 @@ export const CreateDuelSheet: React.FC<CreateDuelSheetProps> = ({
                 />
               </div>
               <p
-                className="mt-2.5 text-center text-[13px] font-extrabold"
+                className="mt-2 text-center text-xs font-extrabold sm:text-[13px]"
                 style={{ color: 'var(--text-muted)' }}
               >
                 {isDaily
@@ -285,14 +291,14 @@ export const CreateDuelSheet: React.FC<CreateDuelSheetProps> = ({
                 <OptionTile
                   active={language === 'EN'}
                   accentVar="--duo-blue"
-                  badge="EN"
+                  illustration={<DuelIllustration kind="flag-en" size={28} />}
                   title={t('common.english')}
                   onClick={() => setLanguage('EN')}
                 />
                 <OptionTile
                   active={language === 'FR'}
                   accentVar="--duo-blue"
-                  badge="FR"
+                  illustration={<DuelIllustration kind="flag-fr" size={28} />}
                   title={t('common.french')}
                   onClick={() => setLanguage('FR')}
                 />
@@ -306,7 +312,7 @@ export const CreateDuelSheet: React.FC<CreateDuelSheetProps> = ({
                 <OptionTile
                   active={wordLength === 4}
                   accentVar="--duo-green"
-                  badge="4"
+                  illustration={<DuelIllustration kind="tiles-4" size={28} />}
                   title={t('createDuel.len4Title')}
                   subtitle={t('createDuel.len4Sub')}
                   onClick={() => setWordLength(4)}
@@ -314,7 +320,7 @@ export const CreateDuelSheet: React.FC<CreateDuelSheetProps> = ({
                 <OptionTile
                   active={wordLength === 5}
                   accentVar="--duo-green"
-                  badge="5"
+                  illustration={<DuelIllustration kind="tiles-5" size={28} />}
                   title={t('createDuel.len5Title')}
                   subtitle={t('createDuel.len5Sub')}
                   onClick={() => setWordLength(5)}
@@ -329,7 +335,7 @@ export const CreateDuelSheet: React.FC<CreateDuelSheetProps> = ({
                 <OptionTile
                   active={!isDaily}
                   accentVar="--duo-green"
-                  badge={<Shuffle className="h-3.5 w-3.5 stroke-[2.5]" />}
+                  illustration={<DuelIllustration kind="format-random" size={28} />}
                   title={t('createDuel.formatRandomTitle')}
                   subtitle={t('createDuel.formatRandomSub')}
                   onClick={() => setIsDaily(false)}
@@ -337,7 +343,7 @@ export const CreateDuelSheet: React.FC<CreateDuelSheetProps> = ({
                 <OptionTile
                   active={isDaily}
                   accentVar="--duo-orange"
-                  badge={<Sparkles className="h-3.5 w-3.5 stroke-[2.5]" />}
+                  illustration={<DuelIllustration kind="format-daily" size={28} />}
                   title={t('createDuel.formatDailyTitle')}
                   subtitle={t('createDuel.formatDailySub')}
                   onClick={() => setIsDaily(true)}
@@ -354,7 +360,7 @@ export const CreateDuelSheet: React.FC<CreateDuelSheetProps> = ({
                     <OptionTile
                       active={playMode === 'coop'}
                       accentVar="--duo-green"
-                      badge={<Users className="h-3.5 w-3.5 stroke-[2.5]" />}
+                      illustration={<DuelIllustration kind="mode-coop" size={28} />}
                       title={t('createDuel.modeCoopTitle')}
                       subtitle={t('createDuel.modeCoopSub')}
                       onClick={() => setPlayMode('coop')}
@@ -362,7 +368,7 @@ export const CreateDuelSheet: React.FC<CreateDuelSheetProps> = ({
                     <OptionTile
                       active={playMode === 'duel'}
                       accentVar="--duo-orange"
-                      badge={<Swords className="h-3.5 w-3.5 stroke-[2.5]" />}
+                      illustration={<DuelIllustration kind="mode-duel" size={28} />}
                       title={t('createDuel.modeDuelTitle')}
                       subtitle={t('createDuel.modeDuelSub')}
                       onClick={() => setPlayMode('duel')}
@@ -376,7 +382,7 @@ export const CreateDuelSheet: React.FC<CreateDuelSheetProps> = ({
                     <OptionTile
                       active={opponent === 'friend'}
                       accentVar="--duo-blue"
-                      badge={<Users className="h-3.5 w-3.5 stroke-[2.5]" />}
+                      illustration={<DuelIllustration kind="opponent-friend" size={28} />}
                       title={t('createDuel.opponentFriendTitle')}
                       subtitle={t('createDuel.opponentFriendSub')}
                       onClick={() => setOpponent('friend')}
@@ -384,7 +390,9 @@ export const CreateDuelSheet: React.FC<CreateDuelSheetProps> = ({
                     <OptionTile
                       active={opponent === 'miyu'}
                       accentVar="--duo-orange"
-                      badge={<Bot className="h-3.5 w-3.5 stroke-[2.5]" />}
+                      illustration={
+                        <FigmaAvatar avatarId={5} isBot size={34} ringColor="#ff9600" />
+                      }
                       title={t('createDuel.opponentMiyuTitle')}
                       subtitle={t('createDuel.opponentMiyuSub')}
                       onClick={() => setOpponent('miyu')}
@@ -406,8 +414,6 @@ export const CreateDuelSheet: React.FC<CreateDuelSheetProps> = ({
                             : diff === 'scholar'
                             ? '--duo-blue'
                             : '--duo-green';
-                        const Icon =
-                          diff === 'grandmaster' ? Crown : diff === 'scholar' ? Flame : Sparkles;
 
                         return (
                           <button
@@ -418,12 +424,12 @@ export const CreateDuelSheet: React.FC<CreateDuelSheetProps> = ({
                             onClick={() => {
                               if (!locked) setMiyuDifficulty(diff);
                             }}
-                            className={`flex w-full items-center justify-between gap-2.5 rounded-2xl border-2 px-3.5 py-2.5 text-left transition ${
-                              locked ? 'cursor-not-allowed opacity-60' : 'active:translate-y-0.5'
+                            className={`flex w-full items-center justify-between gap-2.5 rounded-2xl border-2 px-3 py-2 text-left transition ${
+                              locked ? 'cursor-not-allowed opacity-65' : 'active:translate-y-0.5'
                             }`}
                             style={{
                               backgroundColor: active
-                                ? `color-mix(in srgb, var(${accentVar}) 12%, var(--bg-tile))`
+                                ? `color-mix(in srgb, var(${accentVar}) 11%, var(--bg-tile))`
                                 : 'var(--bg-tile)',
                               borderColor: active ? `var(${accentVar})` : 'var(--border-tile)',
                               borderBottomWidth: active ? 5 : 4,
@@ -431,18 +437,23 @@ export const CreateDuelSheet: React.FC<CreateDuelSheetProps> = ({
                           >
                             <div className="flex min-w-0 items-center gap-2.5">
                               <span
-                                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
+                                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
                                 style={{
-                                  backgroundColor: active
-                                    ? `var(${accentVar})`
+                                  backgroundColor: locked
+                                    ? 'var(--bg-muted)'
+                                    : active
+                                    ? `color-mix(in srgb, var(${accentVar}) 16%, var(--bg-surface))`
                                     : 'var(--bg-muted)',
-                                  color: active ? '#ffffff' : 'var(--text-muted)',
                                 }}
                               >
                                 {locked ? (
-                                  <Lock className="h-3.5 w-3.5" />
+                                  <DuelIllustration kind="tier-locked" size={24} />
+                                ) : diff === 'grandmaster' ? (
+                                  <DuelIllustration kind="tier-grandmaster" size={24} />
+                                ) : diff === 'scholar' ? (
+                                  <FigmaFlameIcon size={22} />
                                 ) : (
-                                  <Icon className="h-3.5 w-3.5 stroke-[2.5]" />
+                                  <DuelIllustration kind="tier-apprentice" size={24} />
                                 )}
                               </span>
                               <span
@@ -453,7 +464,7 @@ export const CreateDuelSheet: React.FC<CreateDuelSheetProps> = ({
                               </span>
                             </div>
                             <span
-                              className="shrink-0 rounded-full px-2 py-0.5 text-xs font-black"
+                              className="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-black"
                               style={{
                                 backgroundColor: locked
                                   ? 'var(--bg-muted)'

@@ -198,6 +198,80 @@
   --key-text: #fdf4ff;
 }
 
+/* Habillage Saisonnier de Noël (1er → 31 décembre) */
+[data-theme='christmas'] {
+  --bg-app: #e6f2eb;
+  --bg-surface: #ffffff;
+  --bg-muted: #dcece2;
+  --bg-tile: #fffefb;
+  --border-tile: #bad8c6;
+  --text-primary: #173022;
+  --text-tile: #173022;
+  --text-muted: #537160;
+  --duo-green: #15803d;
+  --duo-green-bright: #16a34a;
+  --duo-green-shadow: #14532d;
+  --duo-green-text: #14532d;
+  --duo-blue: #dc2626;
+  --duo-blue-shadow: #991b1b;
+  --duo-blue-bg: #fee2e2;
+  --duo-blue-text: #b91c1c;
+  --duo-orange: #d97706;
+  --duo-orange-shadow: #b45309;
+  --duo-orange-bg: #fef3c7;
+  --duo-gold: #f59e0b;
+  --duo-gold-shadow: #b45309;
+  --duo-gold-bg: #fef3c7;
+  --duo-gold-text: #92400e;
+  --key-bg: #fffefb;
+  --key-border: #bad8c6;
+  --key-text: #173022;
+}
+
+[data-theme='christmas'] body {
+  background-color: #d2eadc;
+  background-image:
+    radial-gradient(circle at 50% -8%, rgba(220, 38, 38, 0.12) 0%, rgba(21, 128, 61, 0.16) 36%, transparent 72%),
+    linear-gradient(180deg, #d2eadc 0%, #e7f3ec 38%, #f0f7f3 100%);
+  background-attachment: fixed;
+}
+
+[data-theme='christmas'] .duo-card {
+  box-shadow: 0 4px 14px rgba(20, 83, 45, 0.09);
+}
+
+@keyframes christmasSnowFall {
+  0% {
+    transform: translate3d(0, -24px, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(14px, 50vh, 0) rotate(90deg);
+  }
+  100% {
+    transform: translate3d(-10px, 106vh, 0) rotate(180deg);
+  }
+}
+
+@keyframes christmasTwinkle {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.christmas-snowflake {
+  animation-name: christmasSnowFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.christmas-bulb {
+  animation: christmasTwinkle 2.2s ease-in-out infinite;
+}
+
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
@@ -438,7 +512,9 @@ body {
   .animate-pop-in,
   .animate-tour-pop,
   .animate-tour-ring,
-  .duo-tile-combo {
+  .duo-tile-combo,
+  .christmas-snowflake,
+  .christmas-bulb {
     animation: none;
   }
 }

@@ -1,4 +1,9 @@
 import { translate, type Locale, type TranslationKey } from '../i18n';
+import {
+  CLASSIC_AVATAR_IDS,
+  isChristmasSeason,
+  sanitizeAvatarForSeason,
+} from './christmas';
 import type {
   AvatarFrameId,
   AvatarFrameShopItem,
@@ -758,9 +763,24 @@ export function normalizeProfile(
 ): PlayerProfile {
   const unlockedSet = new Set(profile.unlockedBadges ?? []);
   const badgeTiers: Record<string, number> = { ...(profile.badgeTiers ?? {}) };
+  const inChristmas = isChristmasSeason();
+  const resolvedAvatar = sanitizeAvatarForSeason(
+    profile.avatarId,
+    profile.baseAvatarId,
+    inChristmas
+  );
+  const unlockedAvatars = Array.from(
+    new Set<PlayerProfile['avatarId']>([
+      ...CLASSIC_AVATAR_IDS,
+      ...(Array.isArray(profile.unlockedAvatars) ? profile.unlockedAvatars : []),
+    ])
+  );
 
   const baseProfile: PlayerProfile = {
     ...profile,
+    avatarId: resolvedAvatar.avatarId,
+    baseAvatarId: resolvedAvatar.baseAvatarId,
+    unlockedAvatars,
     unlockedBadges: Array.from(unlockedSet),
     bestStreak: Math.max(profile.bestStreak ?? 0, profile.streak ?? 0),
     fastWins:

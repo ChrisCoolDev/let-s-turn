@@ -29,14 +29,25 @@ import {
   computeWordRarityScore,
   getTotalDictionaryWordCount,
 } from '../engine/wordLadder';
+import {
+  CHRISTMAS_AVATARS,
+  CLASSIC_AVATAR_IDS,
+  isChristmasSeason,
+} from '../engine/christmas';
 import { MIYU_BOT_ID } from '../services/multiplayer';
 import { fireVictoryEffect } from '../engine/victoryEffects';
 import { isPlural, useI18n, type TranslationKey } from '../i18n';
-import { FigmaAvatar, FigmaBadgeIcon, FigmaFlameIcon } from './FigmaAssets';
+import {
+  AVATAR_LABELS,
+  FigmaAvatar,
+  FigmaBadgeIcon,
+  FigmaFlameIcon,
+} from './FigmaAssets';
 import { LanguageToggle } from './LanguageToggle';
 import { WordTiles } from './WordTiles';
 import type {
   AvatarFrameId,
+  AvatarId,
   ParticleEffectId,
   PlayerProfile,
   SavedChainRecord,
@@ -283,6 +294,7 @@ interface CollectionProfileScreenProps {
   onBuyOrActivateParticle: (particleId: ParticleEffectId, priceStars: number) => boolean;
   onBuyOrActivateTileStyle: (tileStyleId: TileStyleId, priceStars: number) => boolean;
   onBuyOrActivateAvatarFrame: (frameId: AvatarFrameId, priceStars: number) => boolean;
+  onSelectAvatar: (avatarId: AvatarId) => boolean;
   onBuyStreakFreeze: () => 'ok' | 'maxed' | 'no_stars';
 }
 
@@ -300,12 +312,14 @@ export const CollectionProfileScreen: React.FC<CollectionProfileScreenProps> = (
   onBuyOrActivateParticle,
   onBuyOrActivateTileStyle,
   onBuyOrActivateAvatarFrame,
+  onSelectAvatar,
   onBuyStreakFreeze,
 }) => {
   const { locale, t } = useI18n();
   const [activeTab, setActiveTab] = useState<'badges' | 'stats' | 'shop'>('badges');
   const [shopNotice, setShopNotice] = useState<string | null>(null);
   const previewCleanupRef = useRef<(() => void) | null>(null);
+  const christmasActive = isChristmasSeason();
 
   useEffect(() => {
     return () => {
@@ -361,6 +375,16 @@ export const CollectionProfileScreen: React.FC<CollectionProfileScreenProps> = (
       setShopNotice(t('profile.noticeNotEnoughStars', { name }));
     }
     window.setTimeout(() => setShopNotice(null), 2400);
+  };
+
+  const handleAvatarAction = (avatarId: AvatarId, label: string, adventDay?: number) => {
+    const ok = onSelectAvatar(avatarId);
+    if (ok) {
+      setShopNotice(t('profile.noticeAvatarEquipped', { name: label }));
+    } else {
+      setShopNotice(t('profile.noticeAvatarLockedAdvent', { day: adventDay ?? 6 }));
+    }
+    window.setTimeout(() => setShopNotice(null), 2600);
   };
 
   const handleParticleAction = (particleId: ParticleEffectId, price: number, name: string) => {
@@ -895,6 +919,120 @@ export const CollectionProfileScreen: React.FC<CollectionProfileScreenProps> = (
             </div>
           </div>
 
+          {/* Avatars classiques & Avatars de Noël */}
+          <div>
+            <h3
+              className="mb-3 text-[13px] font-black uppercase tracking-wider"
+              style={{ color: 'var(--text-muted)' }}
+            >
+              {t('profile.sectionAvatars')}
+            </h3>
+            <div className="grid grid-cols-3 gap-2.5">
+              {CLASSIC_AVATAR_IDS.map((id) => {
+                const active = profile.avatarId === id;
+                const label = AVATAR_LABELS[id];
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => handleAvatarAction(id, label)}
+                    className="duo-card flex flex-col items-center gap-1.5 p-2.5 text-center transition active:translate-y-0.5"
+                    style={active ? { borderColor: 'var(--duo-green)' } : undefined}
+                  >
+                    <FigmaAvatar avatarId={id} size={44} ringColor={profile.color} />
+                    <span
+                      className="w-full truncate text-xs font-black"
+                      style={{ color: 'var(--text-primary)' }}
+                    >
+                      {label}
+                    </span>
+                    {active && (
+                      <span
+                        className="inline-flex items-center gap-0.5 text-[11px] font-black"
+                        style={{ color: 'var(--duo-green-text)' }}
+                      >
+                        <Check className="h-3 w-3 stroke-[3]" />
+                        {t('profile.equipped')}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {christmasActive && (
+              <div className="mt-4">
+                <div className="mb-2">
+                  <h4
+                    className="text-xs font-black uppercase tracking-wider"
+                    style={{ color: 'var(--duo-blue-text)' }}
+                  >
+                    {t('profile.sectionChristmasAvatars')}
+                  </h4>
+                  <p className="text-xs font-bold" style={{ color: 'var(--text-muted)' }}>
+                    {t('profile.christmasAvatarsNote')}
+                  </p>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  {CHRISTMAS_AVATARS.map((item) => {
+                    const unlocked = profile.unlockedAvatars.includes(item.id);
+                    const active = profile.avatarId === item.id;
+                    const label = t(item.nameKey);
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleAvatarAction(item.id, label, item.adventDay)}
+                        className={`duo-card flex items-center gap-3 p-3 text-left transition active:translate-y-0.5 ${
+                          unlocked ? '' : 'opacity-80'
+                        }`}
+                        style={active ? { borderColor: 'var(--duo-green)' } : undefined}
+                      >
+                        <div className={`relative shrink-0 ${unlocked ? '' : 'grayscale'}`}>
+                          <FigmaAvatar avatarId={item.id} size={48} ringColor={item.accent} />
+                          {!unlocked && (
+                            <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/70 text-white">
+                              <Lock className="h-3 w-3" />
+                            </span>
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p
+                            className="truncate text-[14px] font-black"
+                            style={{ color: 'var(--text-primary)' }}
+                          >
+                            {label}
+                          </p>
+                          <p
+                            className="mt-0.5 flex items-center gap-1 text-xs font-extrabold"
+                            style={{
+                              color: active
+                                ? 'var(--duo-green-text)'
+                                : unlocked
+                                ? 'var(--duo-blue-text)'
+                                : 'var(--text-muted)',
+                            }}
+                          >
+                            {active ? (
+                              <>
+                                <Check className="h-3 w-3 stroke-[3]" />
+                                {t('profile.equipped')}
+                              </>
+                            ) : unlocked ? (
+                              t('profile.equip')
+                            ) : (
+                              t('profile.adventUnlockDay', { day: item.adventDay })
+                            )}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+
           {/* Thèmes : aperçus miniatures du plateau */}
           <div>
             <h3
@@ -903,6 +1041,18 @@ export const CollectionProfileScreen: React.FC<CollectionProfileScreenProps> = (
             >
               {t('profile.sectionThemes')}
             </h3>
+            {christmasActive && (
+              <div
+                className="mb-3 rounded-2xl border-2 px-3.5 py-2.5 text-xs font-extrabold leading-snug"
+                style={{
+                  borderColor: 'var(--duo-green)',
+                  backgroundColor: 'var(--duo-green-bg)',
+                  color: 'var(--duo-green-text)',
+                }}
+              >
+                {t('profile.christmasThemeActiveNotice')}
+              </div>
+            )}
             <div className="grid grid-cols-2 gap-3">
               {themeShopItems.map((item) => {
                 const unlocked = profile.unlockedThemes.includes(item.id);

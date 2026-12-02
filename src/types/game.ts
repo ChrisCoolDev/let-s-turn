@@ -15,7 +15,7 @@ export type TileStyleId = 'classic' | 'wood' | 'neon' | 'gold';
 export type AvatarFrameId = 'none' | 'flame' | 'electric' | 'crown';
 export type BotDifficulty = 'apprentice' | 'scholar' | 'grandmaster';
 export type ParticleEffectId = 'confetti' | 'sparkles' | 'hearts' | 'lightning';
-export type AvatarId = 0 | 1 | 2 | 3 | 4 | 5;
+export type AvatarId = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 
 export type BadgeTierLevel = 0 | 1 | 2 | 3 | 4;
 
@@ -93,6 +93,7 @@ export interface PlayerProfile {
   playerId: string;
   name: string;
   avatarId: AvatarId;
+  baseAvatarId?: 0 | 1 | 2 | 3 | 4 | 5;
   color: string;
   xp: number;
   stars: number;
@@ -160,6 +161,7 @@ export interface PlayerPresence {
   playerId: string;
   name: string;
   avatarId: AvatarId;
+  baseAvatarId?: 0 | 1 | 2 | 3 | 4 | 5;
   color: string;
   online: boolean;
   isTyping: boolean;
